@@ -1,0 +1,15 @@
+[package]
+name="arete-desktop"
+version="0.1.0"
+edition="2024"
+[dependencies]
+zip={version="2.4",default-features=false,features=["deflate-flate2","flate2"]}
+flate2="1"
+url="2.5"
+[target.'cfg(windows)'.dependencies]
+windows-sys={version="0.101",features=["Win32_UI_WindowsAndMessaging","Win32_UI_Shell"]}
+[build-dependencies]
+winresource="0.1.34"
+[profile.release]
+opt-level=2
+strip=true

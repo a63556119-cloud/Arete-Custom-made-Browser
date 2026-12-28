@@ -1,0 +1,17 @@
+[package]
+name = "arete-layout"
+description = "Arete-owned block/inline layout engine."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+arete-dom.workspace = true
+arete-css.workspace = true
+arete-types.workspace = true
+cosmic-text.workspace = true
+log.workspace = true
+
+[dev-dependencies]
+arete-html.workspace = true

@@ -1,0 +1,24 @@
+# Local builds and package downloads
+target/
+dist/
+node_modules/
+*.exe
+*.pdb
+*.zip
+*.patch
+__pycache__/
+*.py[cod]
+
+# Runtime state, profiles and local diagnostics
+Profile/
+AreteDesktop/
+desktop-0*/
+omni.ja
+*.log
+*.dmp
+.env
+.env.*
+playwright-report/
+test-results/
+.DS_Store
+Thumbs.db

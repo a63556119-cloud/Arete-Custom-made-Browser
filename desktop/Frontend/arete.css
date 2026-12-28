@@ -1,0 +1,197 @@
+:root {
+  --toolbar-bgcolor: #101019 !important;
+  --toolbar-color: #f3effa !important;
+  --toolbar-field-background-color: #1d1d2c !important;
+  --toolbar-field-color: #f8f6ff !important;
+  --toolbar-field-focus-background-color: #232336 !important;
+  --toolbar-field-focus-color: #f8f6ff !important;
+  --lwt-accent-color: #101019 !important;
+  --lwt-text-color: #faf8ff !important;
+  --tab-selected-bgcolor: #383548 !important;
+  --tab-selected-textcolor: #f7f5ff !important;
+}
+#navigator-toolbox, #nav-bar {
+  background: #101019 !important;
+  color: #f5f2ff !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+#nav-bar { min-height: 48px !important; }
+#arete-brand, #arete-settings, #PanelUI-menu-button {
+  color: #f5f2ff !important;
+  -moz-window-dragging: no-drag;
+}
+#arete-brand { padding-inline: 17px !important; }
+#arete-brand .toolbarbutton-icon { display:none !important; }
+#arete-brand .toolbarbutton-text {
+  display: flex !important;
+  font: italic 26px Georgia, "Times New Roman", serif !important;
+  padding: 0 !important;
+  background: none !important;
+}
+#arete-brand:hover { color: #d9ccff !important; }
+
+#PanelUI-menu-button {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23f5f2ff'%3E%3Ccircle cx='8' cy='3' r='1.4'/%3E%3Ccircle cx='8' cy='8' r='1.4'/%3E%3Ccircle cx='8' cy='13' r='1.4'/%3E%3C/svg%3E") !important;
+}
+:root:not([customizing]) :is(#firefox-view-button,#sidebar-button,#fxa-toolbar-menu-button) {display:none !important}
+#urlbar-container {
+  max-width: min(760px, 46vw) !important;
+  margin-inline: auto !important;
+}
+#urlbar-background {
+  border-radius: 17px !important;
+  border: 1px solid #434156 !important;
+}
+#urlbar[focused] #urlbar-background { border-color: #b6abed !important; outline: none !important; }
+@media (max-width: 850px) {
+  #arete-brand, #arete-settings {display: none !important}
+  #urlbar-container {max-width: none !important;}
+}
+#browser[arete-dock] { position:relative; }
+:root[sidebar-expand-on-hover]:not([customizing]) #browser[arete-dock] {
+  #sidebar-container:not([sidebar-panel-open]), #sidebar-launcher-splitter {
+    position:absolute !important; visibility:hidden !important; pointer-events:none !important;
+  }
+  #tabbrowser-tabbox:not([sidebar-panel-open]) { margin-inline-start:0 !important; }
+}
+#arete-rail {
+  position:absolute; z-index:6; top:16px; left:0; width:20px; height:130px;
+  color:#f8f4f0;
+}
+:root:is([customizing],[inDOMFullscreen],[inFullscreen],[inPrintPreview]) #arete-rail {display:none}
+#arete-grip {
+  appearance:none; margin:47px 0 0 11px; padding:0; min-width:3px; width:3px;
+  height:50px; border-radius:4px; background:#fff3e3ce;
+  box-shadow:0 0 0 2px #18132866;
+}
+#arete-rail[open] {width:20px; height:130px;}
+#arete-rail[open] #arete-grip {display:none}
+#arete-drawer {
+  position:absolute; top:0; left:14px; width:min(252px,80vw);
+  padding:10px; background:rgba(23,22,37,.94); border:1px solid #eee1ff38;
+  box-shadow:0 12px 32px #09061540; border-radius:22px;
+  transform:translateX(calc(-100% - 46px)); visibility:hidden;
+  transition:transform 175ms cubic-bezier(.2,.8,.2,1), visibility 0s 175ms;
+}
+#arete-rail[open] #arete-drawer {transform:none; visibility:visible; transition-delay:0s}
+#arete-list {max-height:calc(80vh - 94px); overflow:auto; scrollbar-width:thin; overscroll-behavior:contain}
+#arete-drawer toolbarbutton {
+  appearance:none; margin:0; color:inherit; min-width:0; justify-content:flex-start;
+  font: 14px "Segoe UI",sans-serif; padding:0 11px; height:39px; border-radius:12px;
+}
+#arete-drawer toolbarbutton .toolbarbutton-icon {display:none}
+#arete-drawer .toolbarbutton-text {margin:0; text-align:start; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+#arete-list > hbox {align-items:center; margin-top:3px; border-radius:12px; flex-shrink:0}
+#arete-list > hbox > :first-child {flex:1}
+#arete-list > hbox > :last-child {font-size:18px; opacity:.64}
+#arete-list > hbox > :last-child:hover {opacity:1; background:#ffffff1a}
+#arete-list > hbox:hover, #arete-new:hover {background:#ffffff10}
+#arete-list > hbox[current] {background:#c5bdf42b; box-shadow:inset 2px 0 #d9ccff}
+#arete-new {background:#ffffff0b; font-weight:600 !important}
+@media (prefers-reduced-motion:reduce) {#arete-drawer {transition:none}}
+#arete-default-browser:not([hidden]) {
+  appearance: none;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  padding-inline: 6px;
+  margin-block: 3px;
+  font-size: 0.9em;
+  color: inherit;
+}
+#arete-default-browser:hover {
+  background-color: var(--toolbarbutton-hover-background);
+}
+
+:root:not([customizing]) #nav-bar-customization-target > #alltabs-button { order: 1 !important; }
+
+#nav-bar-customization-target:has(> #stop-reload-button) > #arete-reload { display: none !important; }
+
+/* The Arete window and panels share the palette of the native preferences view. */
+:root[arete-shell]:not([customizing]) :is(#PanelUI-button:not(:has([badge-status],[open])),#alltabs-button) {display:none !important}
+:root[arete-shell]:not([customizing]) #unified-extensions-button:not([attention],[open],[data-action="attention"]) {display:none !important}
+:root[arete-shell] #nav-bar {min-height:54px !important; padding-inline-end:9px !important}
+#arete-more,#arete-settings { -moz-window-dragging:no-drag; color:#f1eff4 !important; }
+#arete-more[aria-expanded=true], #arete-settings[aria-expanded=true] {background:#ffffff14;border-radius:12px}
+:root[arete-shell] #urlbar-background {border-radius:10px !important}
+:root[arete-compact] #nav-bar {min-height:40px !important}
+:root[arete-titles] #arete-list toolbarbutton {font-size:16px !important}
+:root[arete-motion] #arete-drawer {transition:none !important}
+:root[arete-contrast] #urlbar-background {border-color:#e8f5ff !important}
+:root[arete-contrast] #arete-drawer {background:#101015; color:white; border-color:white}
+:root[arete-contrast] #arete-panels {--pale:#fff;--muted:#fff;--edge:#bcc4d0}
+#arete-panels[hidden] {display:none !important}
+#arete-panels {
+  position:absolute; inset:0; z-index:12; display:flex; justify-content:flex-end;
+  --ink:#eef0f4; --muted:#bbc3d1; --edge:#383b41; --pale:#bbdaff;
+  color:var(--ink); font:14px "Segoe UI",sans-serif; color-scheme:dark;
+}
+#arete-panels * {box-sizing:border-box}
+#arete-panels svg {width:18px;height:18px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#arete-panels button {
+  appearance:none;display:flex;align-items:center;gap:14px;cursor:pointer;
+  background:transparent;color:inherit;border:none;padding:0 14px;min-height:36px;
+  font:inherit;text-align:left;margin:0;border-radius:11px;
+}
+#arete-panels button:hover {background:#ffffff11}
+#arete-panels button:focus-visible {outline:2px solid #93caff;outline-offset:-2px}
+#arete-panels button:disabled {opacity:.48}
+#arete-panels .ar-row {width:100%}
+#arete-panels .ar-settings {flex:1;overflow:auto;background:#1b1c1f}
+#arete-panels .ar-return {width:100%;background:#252831;color:var(--pale);min-height:44px;padding-left:24px;border-radius:0}
+.ar-wrap {display:flex;gap:40px;max-width:1070px;margin:24px auto;padding:0 20px}
+.ar-nav {width:248px;flex:none}
+.ar-nav h1 {font-size:23px;margin:0 0 20px 12px}
+.ar-nav hr {border:0;border-top:1px solid var(--edge);margin:10px 4px}
+#arete-panels .ar-nav button {min-height:38px;margin:2px 0;border-radius:12px}
+#arete-panels .ar-nav button[aria-current=true] {background:#324662;color:#d3e6ff}
+.ar-body {flex:1;min-width:0}
+.ar-body h2 {font-size:21px;margin:0 0 20px}
+.ar-card {background:#26282c;padding:18px;border-radius:16px;font-size:15px}
+.ar-card p {color:var(--muted);line-height:1.5;margin:12px 0 20px}
+.ar-sign {font:italic 36px Georgia,serif}
+#arete-panels .ar-action {width:100%;background:#32353b;color:var(--pale);justify-content:space-between;min-height:48px;padding:10px 16px;margin:5px 0}
+#arete-panels .ar-action:hover {background:#40454e}
+.ar-switch {border-radius:18px;background:#646b74;padding:3px;width:36px;flex:none}
+.ar-switch:before {content:"";display:block;width:14px;height:14px;border-radius:50%;background:white}
+[aria-checked=true] .ar-switch {background:#91c8ff}
+[aria-checked=true] .ar-switch:before {background:#15283e;transform:translateX(16px)}
+.ar-menu {width:min(340px,96vw);margin:4px 8px 7px;align-self:flex-start;max-height:calc(100% - 11px);display:flex;flex-direction:column;
+  padding:10px;border-radius:17px;background:#1e1f22;border:1px solid #3e4146;box-shadow:0 9px 36px #0005;gap:8px}
+.ar-items {background:#292b2f;border-radius:12px;padding:3px;overflow:auto;scrollbar-width:thin}
+.ar-items small {margin-left:auto;color:var(--muted);font-size:11px}
+.ar-tiles,.ar-foot,.ar-zoom {display:flex;align-items:center;gap:6px}
+#arete-panels .ar-tiles button {border:1px solid #45769d;flex:1;flex-direction:column;justify-content:center;height:52px;gap:3px;color:#a4d3ff;font-size:12px;padding:0}
+.ar-zoom {margin:4px 7px;padding:5px;border-block:1px solid #464952}
+.ar-zoom>span {margin-right:auto}
+#arete-panels .ar-zoom button {background:#383b41;justify-content:center;min-height:30px;min-width:30px;padding:0 8px}
+#arete-panels .ar-foot button {flex:1;color:#b9dbff;font-size:13px;gap:6px;justify-content:center;padding:0;min-height:32px}
+@media(max-width:720px) {
+  .ar-wrap {flex-direction:column;gap:22px;padding:0 12px;margin:14px auto}
+  .ar-nav {width:100%;overflow:auto;display:flex;gap:5px;scrollbar-width:thin}
+  .ar-nav h1,.ar-nav hr {display:none}
+  #arete-panels .ar-nav button {width:auto;white-space:nowrap}
+}
+
+#back-button {list-style-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23f3effa%22%20stroke-width%3D%221.65%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M21%2012H3m8-9-8%209%208%209%22/%3E%3C/svg%3E") !important}
+
+#forward-button {list-style-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23f3effa%22%20stroke-width%3D%221.65%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M3%2012h18m-8-9%208%209-8%209%22/%3E%3C/svg%3E") !important}
+
+#arete-reload,#reload-button {list-style-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23f3effa%22%20stroke-width%3D%221.65%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M21%204v7h-7M21%2011a9%209%200%201%200-2%207%22/%3E%3C/svg%3E") !important}
+
+#arete-settings {list-style-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23f3effa%22%20stroke-width%3D%221.65%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M9%202h6l.6%202.5%202.2%201.3%202.4-.6%202%204-1.8%201.8v2l1.8%201.8-2%204-2.4-.6-2.2%201.3L15%2022H9l-.6-2.5-2.2-1.3-2.4.6-2-4L3.6%2013v-2L1.8%209.2l2-4%202.4.6%202.2-1.3Z%20M16%2012a4%204%200%201%201-8%200%204%204%200%201%201%208%200%22/%3E%3C/svg%3E") !important}
+
+#arete-more {list-style-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23f3effa%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%204v.7M12%2011.65v.7M12%2019.3v.7%22/%3E%3C/svg%3E") !important}
+
+#star-button:not([starred]) {list-style-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2222%22%20height%3D%2222%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23f3effa%22%20stroke-width%3D%221.65%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%202l3%206.4%207%20.9-5.1%205%201.3%207L12%2018l-6.2%203.3%201.3-7-5.1-5%207-.9Z%22/%3E%3C/svg%3E") !important}
+:is(#back-button,#forward-button,#arete-settings,#arete-more,#reload-button,#arete-reload) .toolbarbutton-icon {width:36px !important;height:36px !important;padding:7px !important}
+
+#arete-panels .ar-settings {scrollbar-width:thin;scrollbar-color:#494c53 #1b1c1f}
+#arete-panels .ar-menu {scrollbar-color:#666b74 #292b2f}
+#arete-panels .ar-return:hover {background:#303540}
+@media (min-width:721px) {.ar-body {position:sticky;top:24px;align-self:flex-start}}
+@media (max-height:730px) and (min-width:721px) {
+  #arete-panels .ar-nav button {min-height:32px}
+  .ar-wrap {margin:14px auto}
+  .ar-nav h1 {margin-bottom:10px}
+}

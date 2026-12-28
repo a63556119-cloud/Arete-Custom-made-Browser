@@ -1,0 +1,20 @@
+[package]
+name = "arete-network"
+description = "Arete HTTP(S) fetch pipeline built on reqwest."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+reqwest.workspace = true
+encoding_rs.workspace = true
+
+# Only the diagnostic build needs TLS version reporting and access to wire encodings.
+tokio = { version = "1", features = ["net"], optional = true }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"], optional = true }
+flate2 = { version = "1", optional = true }
+brotli = { version = "9", optional = true }
+
+[features]
+network-debug = ["dep:tokio", "dep:rustls", "dep:flate2", "dep:brotli", "reqwest/rustls-no-provider"]

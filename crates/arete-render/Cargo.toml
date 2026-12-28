@@ -1,0 +1,17 @@
+[package]
+name = "arete-render"
+description = "Arete GPU renderer built directly on wgpu."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+arete-types.workspace = true
+arete-layout.workspace = true
+wgpu.workspace = true
+winit.workspace = true
+cosmic-text.workspace = true
+bytemuck.workspace = true
+pollster.workspace = true
+log.workspace = true

@@ -1,0 +1,10 @@
+[package]
+name = "arete-html"
+description = "Arete-owned HTML tokenizer and tree builder."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+arete-dom.workspace = true

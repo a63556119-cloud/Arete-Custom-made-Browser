@@ -1,0 +1,42 @@
+[package]
+name = "arete-app"
+description = "Arete Founder Edition native browser application."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "arete"
+path = "src/main.rs"
+
+[dependencies]
+arete-types.workspace = true
+arete-dom.workspace = true
+arete-html.workspace = true
+arete-css.workspace = true
+arete-layout.workspace = true
+arete-network.workspace = true
+arete-render.workspace = true
+arete-ui.workspace = true
+winit.workspace = true
+wgpu.workspace = true
+cosmic-text.workspace = true
+pollster.workspace = true
+log.workspace = true
+env_logger.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+image.workspace = true
+arboard.workspace = true
+chrono.workspace = true
+resvg.workspace = true
+data-url.workspace = true
+rquickjs.workspace = true
+
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
+[build-dependencies]
+winresource.workspace = true

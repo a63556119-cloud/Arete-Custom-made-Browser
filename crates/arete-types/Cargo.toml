@@ -1,0 +1,9 @@
+[package]
+name = "arete-types"
+description = "Shared primitive types for the Arete browser: geometry, color, dimensions."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]

@@ -1,0 +1,9 @@
+{
+  "name": "arete-verification",
+  "private": true,
+  "scripts": {
+    "test": "node --test tools/home.test.cjs tools/scenic.test.cjs",
+    "compare": "node tools/compare.cjs"
+  },
+  "devDependencies": { "playwright": "1.62.1" }
+}

@@ -1,0 +1,11 @@
+[package]
+name = "arete-ui"
+description = "Arete browser chrome: design tokens, layout and interaction model."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+arete-types.workspace = true
+arete-render.workspace = true

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Arete</title>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" href="arete.ico" />
+    <link rel="stylesheet" href="home.css" />
+    <script defer src="scene.js"></script>
+    <script defer src="motion.js"></script>
+    <script defer src="navigation.js"></script>
+    <script defer src="home.js"></script>
+  </head>
+  <body>
+    <canvas hidden aria-hidden="true" id="view"></canvas>
+    <main>
+      <div class="time"><time id="clock"></time><span id="period"></span></div>
+      <div id="date"></div>
+      <form id="go" role="search">
+        <select id="provider" aria-label="Search on">
+          <option value="google">Google</option>
+          <option value="youtube">YouTube</option>
+          <option value="reddit">Reddit</option>
+          <option value="bing">Bing</option>
+        </select>
+        <input
+          id="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Search or enter a URL"
+          aria-label="Search or enter a URL"
+        /><button aria-label="Go">
+          <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></svg>
+        </button>
+      </form>
+    </main>
+    <aside id="edge" aria-label="Pinned sites">
+      <button
+        id="grip"
+        aria-label="Show pinned sites"
+        aria-expanded="false"
+      ></button>
+      <section id="panel" inert>
+        <div id="sites"></div>
+        <button id="add">＋　Add site</button>
+      </section>
+    </aside>
+    <nav aria-label="Wallpaper">
+      <button aria-label="Afterglow Falls"></button
+      ><button aria-label="First Light"></button
+      ><button aria-label="Tidal Moon"></button>
+    </nav>
+    <dialog id="editor">
+      <form id="edit">
+        <h2>Pinned site</h2>
+        <label>Name<input id="label" required maxlength="36" /></label
+        ><label
+          >Website<input
+            id="address"
+            required
+            maxlength="2048"
+            placeholder="example.org" /></label
+        ><output id="error"></output>
+        <footer>
+          <button id="remove" type="button">Remove</button
+          ><button type="button" id="cancel">Cancel</button
+          ><button id="save">Save</button>
+        </footer>
+      </form>
+    </dialog>
+  </body>
+</html>
