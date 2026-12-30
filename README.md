@@ -2,6 +2,11 @@
 
 Arete is a Windows desktop browser built on Mozilla’s Gecko engine, the rendering and networking engine used in Firefox. The Arete interface puts open tabs on the left, pinned sites on Home and recent browsing activity in the application menu.
 
+<p align="center">
+  <img src="docs/images/pins.jpg" alt="Arete Home with pinned sites" width="49%" />
+  <img src="docs/images/settings.png" alt="Arete Settings" width="49%" />
+</p>
+
 ## Status
 
 **Early release. Windows verification is in progress.** Use `Arete-Web.exe` for browsing. Some sites and media may fail. The separate `Arete.exe` runs an experimental Rust engine for local research. It is not the recommended app.
