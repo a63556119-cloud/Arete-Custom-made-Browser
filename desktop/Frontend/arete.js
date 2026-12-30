@@ -40,10 +40,14 @@
       gBrowser.tabContainer.removeEventListener("TabSelect", update);
     }, { once: true });
     button.addEventListener("command", event => {
-      if (!event.isTrusted) return;
-      const site = defaultSite(gBrowser.selectedBrowser.currentURI);
+      if (!event.isTrusted || PrivateBrowsingUtils.isWindowPrivate(window)) return;
+      const source = gBrowser.selectedBrowser;
+      const site = defaultSite(source.currentURI);
       if (!site || !Services.prompt.confirm(window, "Open externally",
         "Open the " + site.label + " homepage in your Windows default browser? Only the homepage will be sent. Your default browser may use its own signed-in session.")) return;
+      // Confirmation can run a nested event loop. Check the active tab again.
+      if (source !== gBrowser.selectedBrowser || PrivateBrowsingUtils.isWindowPrivate(window) ||
+          defaultSite(source.currentURI)?.flag !== site.flag) return;
       try {
         const file = Services.io.newURI(home).QueryInterface(Ci.nsIFileURL).file.parent.parent;
         file.append("Arete-Web.exe");
@@ -63,10 +67,11 @@
     const menu = document.getElementById("PanelUI-button");
     if (!nav || !target || !menu || target.parentNode !== nav || menu.parentNode !== nav) return;
 
-    if (Services.appinfo.OS === "WINNT" && !PrivateBrowsingUtils.isWindowPrivate(window)) {
+    if (Services.appinfo.OS === "WINNT") {
+      // Preserve separate taskbar groups for private sessions.
       try {
         Cc["@mozilla.org/windows-taskbar;1"].getService(Ci.nsIWinTaskbar)
-          .setGroupIdForWindow(window, "Arete.Web.Desktop");
+          .setGroupIdForWindow(window, PrivateBrowsingUtils.isWindowPrivate(window) ? "Arete.Web.Private" : "Arete.Web.Desktop");
       } catch { console.warn("Arete window grouping unavailable"); }
       try {
         const launcher = Services.io.newURI(home).QueryInterface(Ci.nsIFileURL).file.parent.parent;
@@ -160,6 +165,85 @@
       more.setAttribute("aria-expanded","false");
       if (focus) gBrowser.selectedBrowser.focus();
     }
+    // Keep the complete organizer available for imports, folders and deletion.
+    // Recent entries are data, never privileged navigation commands.
+    async function recent(kind) {
+      const bookmarks = kind === "Bookmarks";
+      const transfers = kind === "Downloads";
+      mode = "recent";
+      overlay.replaceChildren();
+      overlay.hidden = false;
+      overlay.dataset.mode = mode;
+      settings.setAttribute("aria-expanded","false");
+      more.setAttribute("aria-expanded","true");
+      const panel = html(overlay,"div","ar-menu ar-recent");
+      panel.setAttribute("role","dialog");
+      panel.setAttribute("aria-label",kind);
+      control(panel,"Menu","back",()=>show("menu")).focus();
+      html(panel,"h2","",kind);
+      const list = html(panel,"div","ar-items");
+      const message = html(list,"p","","Loading…");
+      const organizer = transfers ? "Tools:Downloads" : bookmarks ? "Browser:ShowAllBookmarks" : "Browser:ShowAllHistory";
+      control(panel,"Manage all "+kind.toLowerCase(),"next",()=>run(organizer));
+      if (kind === "History" && PrivateBrowsingUtils.isWindowPrivate(window)) {
+        message.textContent = "Recent history is hidden in private windows.";
+        return;
+      }
+      try {
+        if (transfers) {
+          // A snapshot only. File operations and safety decisions stay in the manager.
+          const { Downloads } = ChromeUtils.importESModule("resource://gre/modules/Downloads.sys.mjs");
+          const scope = PrivateBrowsingUtils.isWindowPrivate(window) ? Downloads.PRIVATE : Downloads.PUBLIC;
+          const downloads = await (await Downloads.getList(scope)).getAll();
+          if (!panel.isConnected) return;
+          message.textContent = "No recent downloads.";
+          for (const file of downloads.slice(-40).reverse()) {
+            const name = file.target.path.split(/[\\/]/).pop();
+            const status = file.succeeded ? "Completed" : file.error ? "Failed or blocked" :
+              file.canceled ? "Stopped" : file.stopped ? "Pending" : "In progress";
+            control(list, name || "Download", "downloads", () => run(organizer), "ar-row", status);
+            message.remove();
+          }
+          return;
+        }
+        const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
+        const entries = [];
+        if (bookmarks) {
+          for (const item of await PlacesUtils.bookmarks.getRecent(40))
+            entries.push([item.title, item.url.href]);
+        } else {
+          const history = PlacesUtils.history;
+          const options = history.getNewQueryOptions();
+          options.maxResults = 40;
+          options.sortingMode = Ci.nsINavHistoryQueryOptions.SORT_BY_DATE_DESCENDING;
+          const root = history.executeQuery(history.getNewQuery(), options).root;
+          root.containerOpen = true;
+          try {
+            for (let i = 0; i < root.childCount; i++) {
+              const item = root.getChild(i);
+              entries.push([item.title, item.uri]);
+            }
+          } finally { root.containerOpen = false; }
+        }
+        if (!panel.isConnected) return;
+        message.textContent = "No recent web pages.";
+        for (const [title, raw] of entries) {
+          let url;
+          try { url = new URL(raw); } catch { continue; }
+          if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) continue;
+          message.remove();
+          control(list, title || url.host, bookmarks ? "star" : "history", () => run(() =>
+            window.openLinkIn(url.href, "tab", {
+              triggeringPrincipal: Services.scriptSecurityManager.createNullPrincipal({
+                userContextId: gBrowser.selectedTab.userContextId || 0,
+                privateBrowsingId: PrivateBrowsingUtils.isWindowPrivate(window) ? 1 : 0
+              })
+            })), "ar-row", url.host);
+        }
+      } catch {
+        message.textContent = "Recent items unavailable. Use Manage all.";
+      }
+    }
     function run(action) {
       close();
       if (typeof action === "function") action();
@@ -218,11 +302,11 @@
         case 0:
           html(card,"strong","",PrivateBrowsingUtils.isWindowPrivate(window) ? "Private window" : "Arete  ·  Local profile");
           note(PrivateBrowsingUtils.isWindowPrivate(window) ? "Browsing history from this window is private. Saved bookmarks remain available." : "Your bookmarks, history and shortcuts are kept in your Arete profile.");
-          link("Bookmarks","Browser:ShowAllBookmarks"); link("History","Browser:ShowAllHistory");
+          link("Bookmarks",()=>recent("Bookmarks")); link("History",()=>recent("History"));
           link("Open Home to edit pinned sites","cmd_newNavigatorTab"); link("Appearance",()=>show("settings",4)); break;
         case 1: link("Saved passwords",()=>window.openTrustedLinkIn("about:logins","tab"));
           advanced("Autofill and sign-in","panePrivacy"); break;
-        case 2: link("Browsing history","Browser:ShowAllHistory"); link("Clear browsing data…","Tools:Sanitize");
+        case 2: link("Browsing history",()=>recent("History")); link("Clear browsing data…","Tools:Sanitize");
           advanced("Cookies and site permissions","panePrivacy"); break;
         case 3: link("Running tabs and memory","View:AboutProcesses"); option("Reduce drawer animation","motion"); break;
         case 4: option("Compact toolbar","compact"); option("Larger tab titles","titles"); option("High contrast controls","contrast");
@@ -230,12 +314,12 @@
           link("Open Home in a new tab","cmd_newNavigatorTab"); break;
         case 5: note("Use the selector beside the search box on Home to change its provider.");
           link("Open Home in a new tab","cmd_newNavigatorTab"); advanced("Address bar search","paneSearch"); break;
-        case 6: note("Arete uses a separate launcher. Selecting Firefox as the Windows default opens Firefox directly.");
+        case 6: note("Arete uses a separate launcher. Choosing the underlying runtime in Windows opens its own interface.");
           note("Windows Settings  ›  Apps  ›  Default apps"); break;
         case 7: note("Arete opens Scenic Home on startup. Ctrl+T opens another Home tab.");
           link("Open Home in a new tab","cmd_newNavigatorTab"); link("Reopen closed tab","History:UndoCloseTab"); break;
         case 8: advanced("Language preferences","paneGeneral"); break;
-        case 9: link("Open downloads","Tools:Downloads"); advanced("Download location","paneGeneral"); break;
+        case 9: link("Open downloads",()=>recent("Downloads")); link("Manage all downloads","Tools:Downloads"); advanced("Download location","paneGeneral"); break;
         case 10: option("Reduce drawer animation","motion"); option("Larger tab titles","titles"); option("High contrast controls","contrast"); break;
         case 11: link("Process monitor","View:AboutProcesses"); link("Troubleshooting information",()=>window.openTrustedLinkIn("about:support","tab")); break;
         case 12: note("Restore Arete’s toolbar, contrast, motion and tab text defaults. Your browsing data stays intact.");
@@ -243,8 +327,8 @@
             for (const key of prefs) Services.prefs.clearUserPref("arete.ui."+key);
           }}); break;
         case 13: link("Manage extensions","Tools:Addons"); break;
-        case 14: html(card,"strong","ar-sign","Arete"); note("Arete Web  ·  Scenic");
-          note("Firefox runtime "+Services.appinfo.version); link("Open license notices",()=>window.openTrustedLinkIn("about:license","tab")); break;
+        case 14: html(card,"strong","ar-sign","Arete"); note("Arete Web  ·  Build 11");
+          note("Mozilla Gecko "+Services.appinfo.platformVersion); link("Open license notices",()=>window.openTrustedLinkIn("about:license","tab")); break;
       }
     }
     function show(kind,index=category) {
@@ -276,8 +360,8 @@
         const items = html(panel,"div","ar-items");
         control(items,"Your profile","profile",()=>show("settings",0));
         for (const args of [
-          ["History","history","Browser:ShowAllHistory","Ctrl+H"],["Downloads","downloads","Tools:Downloads","Ctrl+J"],
-          ["Bookmarks","star","Browser:ShowAllBookmarks",""],["Reopen closed tab","reset","History:UndoCloseTab","Ctrl+Shift+T"],
+          ["History","history",()=>recent("History"),"Ctrl+H"],["Downloads","downloads",()=>recent("Downloads"),""],
+          ["Bookmarks","star",()=>recent("Bookmarks"),"Ctrl+B"],["Reopen closed tab","reset","History:UndoCloseTab","Ctrl+Shift+T"],
           ["Extensions","extensions","Tools:Addons",""],["Clear browsing data…","shield","Tools:Sanitize",""]
         ]) control(items,args[0],args[1],args[2],"ar-row",args[3]);
         const zoom = html(items,"div","ar-zoom");
@@ -302,6 +386,16 @@
     }
     function toggle(kind) { if (mode===kind) close(); else show(kind); }
     overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
+    // Route only known window commands. Keep the runtime menu for update badges.
+    window.addEventListener("command", e => {
+      if (!e.isTrusted) return;
+      const id = e.target.id;
+      if (!["aboutName","menu_preferences","appMenu-settings-button"].includes(id)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.PanelUI?.hide();
+      show("settings",id === "aboutName" ? 14 : 0);
+    },true);
     // Avoid opening the platform menu bar on Alt release after leaving Settings.
     let returning = false;
     window.addEventListener("keyup", e=>{
@@ -312,6 +406,18 @@
     },true);
     window.addEventListener("keydown",e=>{
       if (e.key === "Alt") returning = false;
+      if (e.isTrusted && !e.shiftKey && !e.metaKey && !e.isComposing) {
+        const key = e.key.toLowerCase();
+        const menuKey = e.altKey && !e.ctrlKey && key === "f";
+        const libraryKey = e.ctrlKey && !e.altKey && (key === "h" || key === "b");
+        if (menuKey || libraryKey) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (menuKey) toggle("menu");
+          else recent(key === "h" ? "History" : "Bookmarks");
+          return;
+        }
+      }
       if (!mode) return;
       if (e.key==="Escape" || (e.altKey && e.key==="ArrowLeft")) {
         returning = e.key === "ArrowLeft";
@@ -436,7 +542,7 @@
     try {
       installOffer(home);
     } catch {
-      Services.prompt.alert(window, "Arete Web", "The external browser action is unavailable in this Firefox version.");
+      Services.prompt.alert(window, "Arete Web", "The external browser action is unavailable in this engine version.");
     }
     try { installWindow(home); } catch { console.warn("Arete toolbar unavailable"); }
     let strip = document.getElementById("vertical-tabs");
@@ -482,7 +588,7 @@
     try {
       start();
     } catch {
-      Services.prompt.alert(window, "Arete Web", "The Arete frontend could not start with this Firefox version. Close Arete and run the launcher self-test.");
+      Services.prompt.alert(window, "Arete Web", "The Arete frontend could not start with this engine version. Close Arete and run the launcher self-test.");
     }
   };
   Services.obs.addObserver(onStart, "browser-delayed-startup-finished");

@@ -195,3 +195,26 @@
   .ar-wrap {margin:14px auto}
   .ar-nav h1 {margin-bottom:10px}
 }
+
+/* Only hide duplicate entry points when Arete's own controls exist. */
+:root[arete-shell]:not([customizing]) :is(
+  #menu_openFirefoxView, #appMenu-tab-groups-button, #sync-setup, #sync-enable, #sync-tabs-menuitem,
+  #appMenu-fxa-status2, #appMenu-fxa-separator, #sidebar-switcher-tabs,
+  #context-sendlinktodevice, #context-sendpagetodevice,
+  #context-sep-sendlinktodevice, #context-sep-sendpagetodevice,
+  #context_sendTabToDevice, #context_sendTabToDeviceSeparator
+) { display:none !important; }
+:root[arete-shell]:not([customizing]) #browser[arete-dock] #vertical-tabs {
+  visibility:collapse !important;
+}
+:root[arete-shell] :is(#downloadsPanel,#contentAreaContextMenu,#toolbar-context-menu,#tabContextMenu) {
+  --panel-background:#1b1c24;
+  --panel-color:#f3effa;
+  --panel-border-color:#434156;
+  --panel-border-radius:12px;
+}
+.ar-recent h2 { margin:10px 12px; font-size:18px; }
+.ar-recent p { margin:12px; color:var(--muted); }
+.ar-recent .ar-items { overflow:auto; min-height:0; }
+.ar-recent .ar-row :is(span,small) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ar-recent .ar-row small { max-width:42%; }
