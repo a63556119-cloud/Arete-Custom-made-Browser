@@ -80,7 +80,9 @@ fn filename(response: &FetchResponse) -> String {
         || stem.starts_with("COM")
         || stem.starts_with("LPT")
     {
-        if crate::pages::is_html_content_type(response.content_type()) {
+        if response.content_type().is_some()
+            && crate::pages::is_html_content_type(response.content_type())
+        {
             "page.html".into()
         } else {
             "download.bin".into()
@@ -127,9 +129,16 @@ fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain([0]).collect()
 }
 
+#[cfg(any(windows, test))]
+fn credential_origin(value: &str) -> bool {
+    Url::parse(value).is_ok_and(|url| {
+        url.scheme() == "https" && url.has_host() && url.origin().ascii_serialization() == value
+    })
+}
+
 #[cfg(windows)]
 pub fn password(origin: &str, save: Option<&str>) -> io::Result<String> {
-    if !origin.starts_with("https://") {
+    if !credential_origin(origin) {
         return Err(io::Error::other("Passwords require HTTPS"));
     }
     let mut key = wide(&format!("Arete:FounderEdition:{origin}"));
@@ -332,4 +341,49 @@ fn mci(_: &str) -> io::Result<()> {
         io::ErrorKind::Unsupported,
         "Requires Windows",
     ))
+}
+
+#[cfg(test)]
+mod privacy_tests {
+    use super::*;
+
+    #[test]
+    fn credential_targets_are_only_canonical_https_origins() {
+        assert!(credential_origin("https://example.org:8443"));
+        for value in [
+            "http://example.org",
+            "https://example.org/page",
+            "https://user@example.org",
+            "https://example.org?query",
+            "https://",
+        ] {
+            assert!(!credential_origin(value));
+        }
+    }
+
+    #[test]
+    fn downloads_stay_in_folder_and_never_replace_files() {
+        let dir = std::env::temp_dir().join(format!("arete-save-test-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let old = dir.join("notes.txt");
+        std::fs::write(&old, b"original").unwrap();
+        let mut reply = FetchResponse {
+            requested_url: "https://example.invalid/".into(),
+            final_url: "https://example.invalid/".into(),
+            status: 200,
+            headers: vec![(
+                "content-disposition".into(),
+                "attachment; filename=\"folder/notes.txt\"".into(),
+            )],
+            body: b"new".to_vec(),
+        };
+        let path = save(&dir, &reply).unwrap();
+        assert_eq!(path, dir.join("notes (1).txt"));
+        assert_eq!(std::fs::read(&old).unwrap(), b"original");
+        assert_eq!(std::fs::read(&path).unwrap(), b"new");
+        reply.headers.clear();
+        reply.final_url = "https://example.invalid/CON.txt".into();
+        assert_eq!(filename(&reply), "download.bin");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 }

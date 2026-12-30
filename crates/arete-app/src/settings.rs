@@ -142,8 +142,8 @@ impl Settings {
                     s.sanitize_pins();
                     s
                 }
-                Err(e) => {
-                    log::warn!("profile: ignoring malformed settings.json: {e}");
+                Err(_) => {
+                    log::warn!("profile: ignoring malformed settings.json");
                     Settings::default()
                 }
             },

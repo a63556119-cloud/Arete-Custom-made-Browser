@@ -772,7 +772,7 @@ impl App {
             };
             let key = job.key();
             if self.job_is_obsolete(&key) {
-                log::debug!("dropping obsolete network job {key:?}");
+                log::debug!("dropping obsolete network job");
                 continue;
             }
             self.start_job(job, key);
@@ -901,8 +901,7 @@ impl App {
         let worker_cancel = cancel.clone();
         let tab_id = fetch.tab_id;
         let nav_id = fetch.nav_id;
-        let url = fetch.url;
-        let worker_url = url.clone();
+        let worker_url = fetch.url;
         let spawned = thread::Builder::new()
             .name(format!("arete-fetch-{tab_id}-{nav_id}"))
             .spawn(move || {
@@ -924,7 +923,7 @@ impl App {
                     Err(NetworkError::Cancelled) => {
                         log::info!("nav={nav_id} fetch cancelled");
                     }
-                    Err(err) => log::warn!("fetch failed for {worker_url}: {err}"),
+                    Err(_) => log::warn!("nav={nav_id} document fetch failed"),
                 }
                 let result = if options.is_cancelled() {
                     Err(NetworkError::Cancelled)
@@ -939,7 +938,7 @@ impl App {
                 });
             });
         if let Err(err) = spawned {
-            log::error!("failed to spawn fetch thread for {url}: {err}");
+            log::error!("nav={nav_id} failed to spawn fetch thread");
             self.browser.complete_fetch(
                 tab_id,
                 nav_id,
@@ -972,7 +971,7 @@ impl App {
         let spawned = thread::Builder::new()
             .name(format!("arete-css-{tab_id}-{doc_nav}"))
             .spawn(move || {
-                log::info!("fetching stylesheet {worker_url}");
+                log::info!("nav={doc_nav} fetching stylesheet");
                 let options = FetchOptions::default().with_cancel(worker_cancel.clone());
                 let result = network.request(
                     &worker_url,
@@ -985,14 +984,14 @@ impl App {
                 );
                 match &result {
                     Ok(response) => log::info!(
-                        "fetched stylesheet {worker_url} -> HTTP {} ({} bytes)",
+                        "nav={doc_nav} stylesheet HTTP {} ({} bytes)",
                         response.status,
                         response.body.len()
                     ),
                     Err(NetworkError::Cancelled) => {
-                        log::info!("stylesheet fetch cancelled for {worker_url}");
+                        log::info!("nav={doc_nav} stylesheet fetch cancelled");
                     }
-                    Err(err) => log::warn!("stylesheet fetch failed for {worker_url}: {err}"),
+                    Err(_) => log::warn!("nav={doc_nav} stylesheet fetch failed"),
                 }
                 let result = if worker_cancel.load(Ordering::Relaxed) {
                     None
@@ -1006,8 +1005,8 @@ impl App {
                     result,
                 });
             });
-        if let Err(err) = spawned {
-            log::error!("failed to spawn stylesheet thread for {url}: {err}");
+        if spawned.is_err() {
+            log::error!("nav={doc_nav} failed to spawn stylesheet thread");
             self.browser.apply_stylesheet(tab_id, doc_nav, &url, None);
             self.collect_pending_fetches();
         } else {

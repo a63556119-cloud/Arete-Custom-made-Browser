@@ -2551,8 +2551,7 @@ mod journeys {
         t.ensure_layout(&mut fonts, 1200., 720.);
         let l = t.layout.as_ref().unwrap();
         eprintln!(
-            "title {:?}, HTTP {:?}, total {:?}, {} nodes, {} runs, {} link regions, {} external CSS requests pending",
-            t.title,
+            "HTTP {:?}, total {:?}, {} nodes, {} runs, {} link regions, {} external CSS requests pending",
             fetch_time,
             start.elapsed(),
             t.doc.node_count(),
@@ -2610,13 +2609,6 @@ mod journeys {
             l.links.len(),
             l.document_height
         );
-        for link in l.links.iter().take(6) {
-            eprintln!(
-                "{} {:?}",
-                link.href.chars().take(90).collect::<String>(),
-                link.rect
-            );
-        }
         let r = l
             .links
             .iter()
@@ -2648,7 +2640,7 @@ mod journeys {
         }
         let t = &mut b.tabs[b.active];
         t.ensure_layout(&mut fonts, vp.w, vp.h);
-        eprintln!("opened {:?} {}", t.title, t.url);
+
         assert!(
             t.url.contains("rust-lang.org") && !t.layout.as_ref().unwrap().text_runs.is_empty()
         );
