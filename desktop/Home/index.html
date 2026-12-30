@@ -4,9 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Arete</title>
+    <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <link rel="icon" href="arete.ico" />
     <link rel="stylesheet" href="home.css" />
@@ -29,6 +30,7 @@
         </select>
         <input
           id="search"
+          maxlength="8192" spellcheck="false"
           autocomplete="off"
           spellcheck="false"
           placeholder="Search or enter a URL"
@@ -60,7 +62,7 @@
         <label>Name<input id="label" required maxlength="36" /></label
         ><label
           >Website<input
-            id="address"
+            id="address" autocomplete="off" spellcheck="false"
             required
             maxlength="2048"
             placeholder="example.org" /></label

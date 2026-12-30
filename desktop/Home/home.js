@@ -42,7 +42,7 @@ by("go").onsubmit = (e) => {
   if (next) location.assign(next);
   else if (search.value.trim()) {
     search.setCustomValidity(
-      "Enter a web address without credentials or a search term.",
+      "Check the address or remove private information before searching.",
     );
     search.reportValidity();
   }
@@ -99,6 +99,7 @@ function render() {
       button = document.createElement("button");
     row.className = "row";
     a.href = dest;
+    a.rel = "noreferrer noopener";
     label.textContent = name;
     const host = new URL(dest).hostname.replace(/^www\./, "");
     const icon = {
@@ -141,8 +142,8 @@ by("edit").onsubmit = (e) => {
   e.preventDefault();
   const href = siteURL(by("address").value),
     name = by("label").value.trim();
-  if (!href || !name) {
-    by("error").textContent = "Enter a name and an HTTP or HTTPS address.";
+  if (!validPins([[name, href]], []).length) {
+    by("error").textContent = "Use a short name and a web address without private information.";
     return;
   }
   pins[selected < 0 ? pins.length : selected] = [name, href];
