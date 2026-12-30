@@ -19,7 +19,7 @@ This is an unsigned candidate for owner testing. It uses the installed desktop F
 
 - Ctrl+L focuses the address bar. On scenic Home, choose a provider, type a search or enter a web address. Select the bottom markers to switch scenes. Reveal the upper-right panel to add, edit or remove pins.
 - Ctrl+T opens Home. Ctrl+W closes a tab. Ctrl+Shift+T restores it. Firefox can replace a lone empty tab during restore. Alt+Left and Alt+Right move through history. Ctrl+R reloads. Ctrl+D bookmarks. Home pins and Firefox bookmarks are separate.
-- Hover at the left edge for vertical tabs. The wheel over the tab rail selects tabs. Use the gear for Arete Settings. Return or Alt+Left dismisses the panel without navigating away. Advanced options may open Firefox runtime pages.
+- Hover at the left edge for vertical tabs. The wheel over the tab rail selects tabs. Use the gear for Arete Settings. Alt+F opens the menu. Ctrl+H opens recent history and Ctrl+B opens recent bookmarks. Menu > About > Open license notices shows the runtime licenses. Return or Alt+Left dismisses the panel without navigating away. Advanced options may open Firefox runtime pages.
 - On supported HTTPS Google and Reddit domains in normal windows, use **Open externally** in the address bar. The button is present even without a block. If a challenge appears, Arete leaves it intact. Confirm to send only the public site homepage to the Windows default browser. Your current query, path, cookies and credentials are not transferred. Your other browser may use its own signed-in session. Private windows do not offer this action.
 
 ## Known limits and reporting
@@ -27,3 +27,7 @@ This is an unsigned candidate for owner testing. It uses the installed desktop F
 Local navigation, tab restore, bookmarks and a generated WebM clip were checked using Linux Firefox 153.0. Windows, public sites, online playback, DRM, codecs and the default-browser handoff need owner verification. No site access is guaranteed. Do not proceed past certificate warnings. If a runtime update fails, finish updating Firefox, close Arete, and repeat the self-test. Do not delete your profile. The separate custom Arete.exe engine is experimental and excluded from this package.
 
 Report the checklist step, Windows build, Firefox version, display scale, expected and actual behavior, and sanitized error text. Use only a public origin or a local page label. Omit usernames, paths, queries, tokens, cookies, credentials, screenshots with personal information and raw logs. For media issues, record the Firefox media error code and whether an ordinary local video works. The native network-debug log cannot diagnose Firefox playback.
+
+## Notices
+
+The desktop runtime is installed separately. Its license texts remain available at about:license. The Home/fonts directory contains the Inter and Bodoni Moda license notices. Arete has no general project license. See the source distribution for NOTICE.md and SECURITY.md.
