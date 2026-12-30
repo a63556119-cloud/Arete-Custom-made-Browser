@@ -12,3 +12,11 @@ Both builds are experimental. There is no signed production release or independe
 ## Reporting
 
 For a suspected vulnerability, use GitHub private vulnerability reporting if enabled. Otherwise open an issue asking for a private contact channel without technical details. Never include real credentials, session cookies, profiles or personal browsing history.
+
+## Desktop safeguards
+
+Home loads scripts, styles, fonts and images locally. Its content policy blocks form posts, frames, workers and script connections. Submitting a valid search still navigates to the selected service. Home rejects common credential patterns and local paths before routing a search. This is a limited heuristic. Never paste a secret into a browser search field. The Firefox address bar operates separately.
+
+The launcher checks selected Home code and cached frontend resources against the build. It replaces managed preferences using a temporary file and rejects redirected entries at sensitive paths. These checks catch stale or mismatched packages. They cannot authenticate the publisher or protect a compromised account.
+
+The Windows packaging script copies a fixed set of assets and compares their hashes after copying. Review those assets and inspect staged changes before publishing. Keep keys, local profiles and diagnostics outside the repository. Ignore rules do not remove previously tracked files.

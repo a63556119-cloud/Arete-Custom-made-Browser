@@ -1,40 +1,29 @@
-# Arete Web · Verification
+# Build 11 verification
 
-**28 December 2026** · desktop-09 · Linux x64 · Firefox 153.0 via Playwright 1.62.1 · Rust 1.100.1
+This run used the supplied Build 10 working tree. There was no Git metadata to verify the requested revision. No phase reports were present. The installed desktop runtime was represented by Playwright Firefox 153.0 for Linux x64. All browser checks used disposable profiles on local files or loopback pages.
 
-This run used disposable browser profiles, local files and loopback pages. No live search provider or streaming service was tested. The Windows executable was checked as a file, not run on Linux.
-
-## Evidence
-
-| Check | Result |
+| Check | Observed result |
 | --- | --- |
-| Release integrity | All 26 files in Arete-Web-Original.zip matched the working build and Home assets byte for byte. The packaged executable contained the current window JS, CSS and preferences. |
-| Rust workspace | 221 passed, 0 failed. Two existing live probes were ignored by the suite. The completed run used external test profile overrides for zero optimization and debug info. |
-| Native network diagnostics | 22 passed with the optional network-debug feature. This run overlaps the workspace tests. |
-| Desktop launcher | 10 passed, 0 failed. Workspace and launcher format checks passed. |
-| Home and routing | 8 passed, including pin persistence, wallpaper selection, simulated scaling and an intercepted search submission. |
-| History | Startup and Ctrl+T journeys restored Home, results and article in both directions. Alt+Left and Alt+Right passed. |
-| Window interface | Menu, all 15 Settings headings and content panels, three reversible appearance switches, Return, Alt+Left, drawer tab count and Escape passed. The article stayed selected. Individual runtime settings were not exhaustively exercised. |
-| Local media and tabs | Reload, generated WebM playback, bookmark persistence, close and reopen passed. |
-| Experimental layout | 132 rectangles matched Firefox within 0.02 CSS pixels. One 12-box fixture at 11 widths from 360 to 1920 pixels. |
+| Rust workspace, all targets, locked | 223 passed, two existing live probes ignored (live_search and public_document). External test profile settings disabled optimization and debug info. |
+| Launcher, locked | 15 passed, including brand substitution with unchanged notices, error placeholders and unchanged source archive. |
+| Node and Playwright Home | 10 passed. Included local search routing, pin storage and simulated 125%, 150% and 200% scale. |
+| Formatting and lint | Workspace and launcher rustfmt passed. Launcher Clippy passed with warnings denied. |
+| Marionette | Startup and Ctrl+T journeys passed. Back and Forward restored results, article and Home, including Alt shortcuts. |
+| Marionette window checks | The neutral article title included Arete. Duplicate controls were hidden or absent. All 15 sections opened. About opened about:license. Alt+F, Ctrl+H, Ctrl+B, opening a saved bookmark, empty Downloads, Ctrl+F, zoom increase and reset passed. Print command was present. |
+| Local media and tabs | Reload, generated WebM playback, bookmarking, closing a tab and restoring it passed. |
+| Playwright history | Passed the existing test. Both commit waits timed out. Independent pageshow receipts verified cached restoration, URL, title, visibility and usable controls within the deadline. No cache preference changed. |
+| Windows package | Cross-compiled the unsigned launcher for x86_64-pc-windows-gnu. Verified all 27 ZIP entries against the build inputs. The normal Windows packaging script uses MSVC. |
 
-The two ignored native probes were `live_search` and `public_document`. The Playwright history harness still reports a commit timeout during cached restores. It verified the restored page separately through persisted page-show events and content checks. The independent Marionette journeys passed.
+During development the first download popup failed to appear. The replacement uses a recent-transfer panel with a separate manager command. An initial launcher test incorrectly compared transformed records to the fixture's original labels. The new identity test checks the transformed records and the original preservation assertions still run.
 
-The scenic tests used simulated scales of 125%, 150% and 200% and included 640 × 360 and 360 × 280 content viewports. A separate menu check used 1366 × 768, 1024 × 768, 800 × 600 and 640 × 420 windows. A requested 420 × 360 window measured 638 × 360. The zoom controls matched 110%, 100%, 90% and reset to 100%.
+## Not verified
 
-## What to address next
+Windows startup, self-test, PowerShell packaging, native DPI, multiple monitors, taskbar grouping, dialog styling, private-window behavior, real file transfers, print output, site permissions, certificate failures, updates, crash recovery and handoff to the Windows default browser require the [Windows checklist](tools/windows-verification.csv). All 75 checks are NOT RUN. Live search, streaming, DRM, long sessions, other locales and other runtime versions were not tested. The [surface review](design-review/firefox-surfaces.md) records residual native UI.
 
-1. **Windows and live sites.** Run the [owner checklist](tools/windows-verification.csv) on Windows x64. Verify display scaling, monitor changes, private windows, second launches, missing Firefox, external handoff, search, reading, YouTube seeking, sound and fullscreen. Local decoding cannot establish live playback or DRM support.
-2. **Narrow windows.** The Settings category strip measured 2,247 pixels wide in 610 pixels at 640 × 420. It scrolls horizontally. A compact category picker would make offscreen sections easier to discover.
-3. **Long sessions.** The 50-tab experiment did not complete. Repeat it with memory, CPU, frame time and tab-switch latency measurements on a laptop before claiming a performance target.
-4. **Runtime updates.** The interface depends on Firefox internals. Test multiple installed versions, keep a known-good compatibility matrix and verify that profile data survives updates. Some advanced controls still open runtime pages.
-5. **Distribution.** The executable is unsigned. Review third-party assets and notices before distributing binaries. There is no automatic updater or independent security audit.
-6. **Experimental engine.** Expand the fixture suite before drawing conclusions about general CSS compatibility. The native engine is intended for local research.
+[Reproduce on Linux](docs/testing.md) · [Windows setup](desktop/README.md)
 
-[Reproduce the tests](docs/testing.md) · [Windows setup](desktop/README.md)
-
-Archive checked · SHA-256 of Arete-Web-Original.zip
+SHA-256 of Arete-Web-11.zip
 
 ```text
-d3befa11364c073e0e16d4a33e00082514127a8fdacab86e08b726a084376a26
+9f7a0bec39edc9b27161e749df62701858c784d94d9dc8e3a9d164fe8dc22090
 ```

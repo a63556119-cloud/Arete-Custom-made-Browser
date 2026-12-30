@@ -1,95 +1,96 @@
 # Arete
 
-**A Windows browser for people who work across many tabs.** Switch pages with the scroll wheel, search four services from one field, and change settings without losing your place in an article.
+Arete is a Windows desktop browser built on Mozilla’s Gecko engine, the rendering and networking engine used in Firefox. The Arete interface puts open tabs on the left, pinned sites on Home and recent browsing activity in the application menu.
 
-[Get started](#get-started) · [Everyday controls](#everyday-controls) · [Security](#security-and-privacy) · [Test results](#testing) · [Build from source](#build-from-source)
+## Status
 
-## Why Arete?
+**Early release. Windows verification is in progress.** Use `Arete-Web.exe` for browsing. Some sites and media may fail. The separate `Arete.exe` runs an experimental Rust engine for local research. It is not the recommended app.
 
-When you compare documentation, tutorials and search results, you need quick access to your tabs and enough room to read. Arete puts **open tabs on the left** and **saved shortcuts on the right of Home**. Both drawers slide out of the way when you leave them. Opening the tab drawer keeps the page at the same width, so code samples and paragraphs stay in place.
+## Why Gecko
 
-Settings follows the same principle. Open a search result, change the toolbar size, then press **Alt + Left**. You’re back at the article. Press it again and you’re back at the search results.
+Modern sites depend on a full implementation of web standards. Building layout, scripting, networking and media support from scratch takes years. Using Gecko lets Arete focus on its launcher, interface, tabs and Home page.
 
-| Home · Pinned sites | Settings · Reading preferences |
+Mozilla ships [security updates](https://www.mozilla.org/en-US/security/known-vulnerabilities/firefox/) through the installed runtime. Keep that installation updated. At launch, Arete checks the build ID and engine version. When either changes, Arete prepares a new local copy of the interface for that runtime. Arete has no automatic updater of its own.
+
+Pages should generally behave as they do in the same Firefox runtime. Site access rules, codecs, profile settings and runtime changes can affect the result. An engine update can also require a new Arete build.
+
+## Features
+
+- **Home** has three landscapes. Select one with the markers below the search field.
+- **Search** accepts a web address or a query for Google, Bing, YouTube or Reddit.
+- **Pins** store up to 32 named links on Home, separately from bookmarks.
+- **Vertical tabs** open over the page. Scroll the wheel inside the drawer to change tabs.
+- **History and Bookmarks** show recent web pages. Select an entry to open it in another tab.
+- **Downloads** shows a snapshot of recent transfers. Use **Manage all downloads** for file controls.
+- **Settings** lets you adjust toolbar density, tab text size, contrast and drawer motion without leaving the article.
+- **Navigation** includes Back, Forward, closed-tab recovery, Find and page zoom.
+
+## How to use
+
+1. Select a provider on Home. Enter a query and press **Enter**.
+2. Open a result in the same tab. Press **Alt+Left** to return to the results and again to return Home. Press **Alt+Right** to move forward.
+3. Press **Ctrl+T** for a new Home tab in a regular window. Move to the upper-left edge to switch tabs.
+4. On Home, move to the upper-right edge. Choose **Add site**, enter a name and web address, then select **Save**. Use the dots beside a pin to edit or remove it.
+5. Open the three-dot menu for recent activity. In Settings, choose **Return to previous tab** or press **Alt+Left** to dismiss the panel.
+
+| Shortcut | Action |
 | --- | --- |
-| ![Home with the pinned sites drawer open on the right](docs/images/pins.jpg) | ![Arete Settings showing toolbar density, tab text size and contrast controls](docs/images/settings.png) |
+| Ctrl+T | Open a tab |
+| Ctrl+W / Ctrl+Shift+T | Close / reopen a tab |
+| Alt+Left / Alt+Right | Go back / forward with panels closed |
+| Alt+F | Open the Arete menu |
+| Ctrl+H / Ctrl+B | Show recent history / bookmarks |
+| Ctrl+D | Bookmark the current page |
+| Ctrl+F | Find text on the page |
+| Escape | Dismiss the tab drawer or settings panel |
 
-## Get started
+## Installation
 
-Arete Web is an **unsigned Windows x64 preview**. It uses the installed desktop version of Firefox for web rendering, JavaScript, secure connections and media playback.
+Target platform: Windows 10 or 11 x64. Install the current 64-bit desktop version of [Firefox](https://www.mozilla.org/firefox/) as the engine runtime. Leave it installed. The test runtime was **Firefox 153.0 on Linux x64**. No Windows runtime version has passed the full checklist yet.
 
-1. Install Firefox x64 in its standard Windows location. Keep it installed and up to date.
-2. If you have a packaged build, extract the entire ZIP to a folder you control. If you downloaded the source code from GitHub, [build it first](#build-from-source).
-3. Open **Arete-Web.exe** with the **Home** folder beside it. The launcher creates a dedicated Arete profile on first use.
+1. Download the Windows release ZIP supplied with the build. A source archive requires the build step below.
+2. Close Arete and extract the entire archive into a local folder you control.
+3. Keep `Home` beside `Arete-Web.exe`. Use the files from the same build.
+4. Run `Arete-Web.exe` from the extracted folder. The first launch prepares a dedicated profile.
 
-### Try it in a minute
+The [launcher](desktop/Source/src/main.rs) searches absolute paths from `ProgramW6432`, `ProgramFiles`, then `LOCALAPPDATA`. Within each root it checks `Mozilla Firefox` first, then `Programs\Mozilla Firefox`. It selects the first folder containing both `firefox.exe` and `browser\omni.ja`. Metadata checks follow. A custom install outside these paths may go undetected.
 
-1. On Home, choose **YouTube** beside the search field, enter a topic and press **Enter**. You can also choose Google, Bing or Reddit, or paste a web address to visit it directly.
-2. Press **Ctrl + T**, type `developer.mozilla.org` and press **Enter**.
-3. Move the pointer to the upper-left edge. Scroll over the drawer to switch between the two tabs. Move away to return to the full page.
-4. Press **Ctrl + D** to bookmark a useful page. For a site you visit every day, open a new tab, reveal the upper-right drawer and choose **Add site**. Home supports up to 32 editable shortcuts.
+**SmartScreen.** This executable is unsigned. Windows may warn that the publisher is unknown or the file has little [download reputation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation). Stop if Windows blocks it. Keep protection enabled. Verify the source and compare the ZIP against a trusted checksum. A matching checksum alone cannot establish who published it.
 
-## Everyday controls
+### Troubleshooting
 
-| Task | How to do it |
-| --- | --- |
-| Open, close or recover a tab | **Ctrl + T** · **Ctrl + W** · **Ctrl + Shift + T** |
-| Jump to the address bar | **Ctrl + L** |
-| Move through page history | **Alt + Left** or **Alt + Right** |
-| Find text or print the page | **Ctrl + F** or **Ctrl + P** |
-| Review saved pages and recent visits | Open **⋮ → Bookmarks** or **⋮ → History** |
-| Check downloads | **Ctrl + J** |
-| Adjust zoom or enter fullscreen | Open **⋮** and use the zoom controls |
-| Reduce drawer motion or enlarge tab titles | Open **Settings → Accessibility** |
-| Start a private session | Choose **⋮ → Private** |
+Run this in PowerShell from the extracted folder while Arete is closed.
+
+```powershell
+(Start-Process -FilePath .\Arete-Web.exe -ArgumentList '--self-test' -Wait -PassThru).ExitCode
+```
+
+Exit code 0 means the launcher prepared and checked a temporary application directory. Browsing and media require separate checks. If the profile is locked, close the other Arete session. If an update is incomplete, finish the runtime update and retry. Keep your profile when replacing the app. Moving Home can affect locally saved pins and scene choices.
 
 ## Security and privacy
 
-- **Separate browsing data.** Arete keeps its profile under `%LOCALAPPDATA%\AreteDesktop`. It does not reuse your regular Firefox profile. Private windows still allow you to save bookmarks.
-- **Search and external links.** Home sends searches to the provider you select. On supported Google and Reddit pages, **Open externally** asks before sending the public homepage to your default browser. It leaves out the current path, query and session data.
-- **Runtime trust.** Firefox handles certificate validation. The Arete frontend runs with browser privileges, so use a trusted build and keep Windows protections enabled. Arete has no automatic updater or independent security audit.
+The launcher stores its generated application and profile under `%LOCALAPPDATA%\AreteDesktop`. It manages `Profile\user.js` on launch. Home sends submitted searches to the selected provider. It rejects some common credential patterns. Keep secrets out of both search and address fields.
 
-See the [Windows guide](desktop/README.md) for SmartScreen and startup troubleshooting. Follow the [security policy](SECURITY.md) to report a vulnerability privately.
+Gecko handles site permissions, cookies and certificate validation. Keep certificate warnings intact. The frontend runs with browser privileges. Only use a build you trust. See [Security](SECURITY.md) for the trust boundaries and private reporting process.
 
 ## Build from source
 
-Install Git, desktop Firefox x64, Rust via rustup, the MSVC C++ build tools and a Windows SDK. Run these commands in PowerShell.
+Use Windows x64 with the installed runtime, PowerShell, the [pinned Rust toolchain](rust-toolchain.toml), the x64 MSVC target, Visual Studio C++ build tools and a Windows SDK. From the repository root run
 
 ```powershell
-git clone https://github.com/a63556119-cloud/Arete-Custom-made-Browser.git
-cd Arete-Custom-made-Browser
 .\tools\build-windows.ps1
 ```
 
-The script tests the Rust launcher, builds the executable, copies the Home assets and runs a self-test. Extract the ZIP created under `dist` and launch **Arete-Web.exe**. The self-test checks installation and startup preparation. Use the [Windows checklist](tools/windows-verification.csv) to verify browsing.
+The [script](tools/build-windows.ps1) tests the launcher, compiles it, copies the reviewed Home assets and runs the launcher self-test. On success it writes `Arete-Web-Windows-x64.zip` under a timestamped folder in `dist`.
 
-## How it works
+## Testing and limitations
 
-**Arete Web** pairs a [Rust launcher](desktop/Source/src/main.rs) with a [custom browser window](desktop/Frontend/arete.js). The launcher checks the installed runtime, prepares a versioned application directory and locks the profile against concurrent launches. The window handles tabs, menus and keyboard commands. Gecko renders websites.
+Linux checks used temporary profiles, local documents and a generated WebM clip. See the [results](VERIFICATION.md), [test commands](docs/testing.md) and [Windows checklist](tools/windows-verification.csv). Live sites, online video, Windows display scaling and printing still need verification.
 
-**Arete Engine** is a separate [experimental Rust workspace](crates) for studying how a browser turns HTML and CSS into pixels. It builds a DOM, computes styles, lays out text and boxes, and paints the result through `wgpu`. Its JavaScript support is partial. Use it with trusted local fixtures. It does not power Arete Web.
+The full library organizer, advanced preferences, security dialogs and some internal pages use runtime controls. The [surface review](design-review/firefox-surfaces.md) lists known exceptions.
 
-## Testing
+For a bug report, include the build, runtime version, Windows version, display scale, steps, expected result and actual result. Remove personal data, local paths and query strings.
 
-The latest recorded run used Linux x64, Firefox 153.0 and disposable profiles. The browser tests followed a search from Home to a local result and back, restored closed tabs, checked bookmarks, opened all 15 Settings sections and played a generated WebM clip.
+## License and notices
 
-| Check | Recorded result |
-| --- | --- |
-| Rust workspace | 221 passed, 2 live-network probes ignored |
-| Desktop launcher | 10 passed |
-| Home and search routing | 8 passed, including simulated 125%, 150% and 200% scaling |
-| Experimental engine layout | 132 of 132 box measurements matched Firefox within 0.02 CSS pixels across 11 widths on one fixture |
-
-[Read the verification report](VERIFICATION.md) · [Run the tests locally](docs/testing.md)
-
-## What’s next
-
-- **Windows compatibility.** Verify display scaling, video seeking, fullscreen playback and audio across Firefox versions on Windows hardware.
-- **Long sessions.** Complete the 50-tab workload and measure memory use, CPU load and tab-switch latency.
-- **Small screens.** Make all Settings categories easier to reach when the window is narrow.
-
-## Report a bug
-
-[Open an issue](https://github.com/a63556119-cloud/Arete-Custom-made-Browser/issues/new) with your Windows build, Firefox version, display scale, steps to reproduce, expected result and actual result. Remove private URLs, account details and session data before sharing screenshots or logs.
-
-See [project notices](NOTICE.md) for licensing and third-party assets.
+This repository has no project-wide LICENSE file. The Rust workspace declares `UNLICENSED`. See [NOTICE.md](NOTICE.md) for third-party materials. Open **Menu → About → Open license notices** for the runtime’s license texts. The [Inter](desktop/Home/fonts/Inter-OFL.txt) and [Bodoni Moda](desktop/Home/fonts/Bodoni-OFL.txt) notices accompany the fonts.

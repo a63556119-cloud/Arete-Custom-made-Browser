@@ -12,7 +12,7 @@ __pycache__/
 # Runtime state, profiles and local diagnostics
 Profile/
 AreteDesktop/
-desktop-0*/
+desktop-[0-9]*/
 omni.ja
 *.log
 *.dmp
@@ -22,3 +22,9 @@ playwright-report/
 test-results/
 .DS_Store
 Thumbs.db
+
+# Local keys and signing material
+*.pfx
+*.p12
+*.key
+*.pem
