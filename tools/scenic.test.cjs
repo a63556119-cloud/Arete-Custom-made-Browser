@@ -54,3 +54,37 @@ test("Home, wallpaper, pins, local search routing and viewport scaling", async (
     }
   } finally {await browser.close();}
 });
+
+test("Home keeps rejected searches local and renders stored pin labels as text", async () => {
+  const browser = await firefox.launch();
+  try {
+    const ctx = await browser.newContext();
+    let requests = 0;
+    await ctx.route(/^https?:/, route => {
+      requests++;
+      return route.abort();
+    });
+    const page = await ctx.newPage();
+    await page.goto(home);
+    await page.evaluate(() => localStorage.setItem("arete.pins", JSON.stringify([
+      ["<b>Local</b>", "https://example.org/"],
+      ["Invalid", "file:///example"],
+    ])));
+    await page.reload();
+    await page.waitForSelector("#view:not([hidden])");
+    const pin = page.locator("#sites a");
+    assert.equal(await pin.count(), 1);
+    assert.equal(await pin.locator("span").textContent(), "<b>Local</b>");
+    assert.equal(await pin.locator("span *").count(), 0);
+    assert.equal(await page.evaluate(() => document.referrerPolicy || document.querySelector('meta[name="referrer"]').content), "no-referrer");
+    await page.fill("#search", "api_key=sample-only");
+    await page.press("#search", "Enter");
+    assert.ok(await page.locator("#search").evaluate(input => input.validity.customError));
+    assert.equal(page.url(), home);
+    assert.equal(requests, 0);
+    await page.fill("#search", "ordinary search");
+    assert.ok(await page.locator("#search").evaluate(input => input.checkValidity()));
+  } finally {
+    await browser.close();
+  }
+});

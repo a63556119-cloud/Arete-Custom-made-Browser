@@ -22,7 +22,47 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Launcher build failed. Check the MSVC tools and Windows SDK.' }
     New-Item -ItemType Directory -Path $release | Out-Null
     Copy-Item -LiteralPath (Join-Path $build "$target\release\arete-desktop.exe") -Destination $exe
-    Copy-Item -LiteralPath 'desktop\Home' -Destination (Join-Path $release 'Home') -Recurse
+    # Only package reviewed assets. Local files in Home never enter the ZIP by accident.
+    $assets = @(
+        'arete.ico'
+        'art/afterglow-falls.png'
+        'art/first-light.png'
+        'art/tidal-moon.png'
+        'fonts/Bodoni-OFL.txt'
+        'fonts/BodoniModa_400Regular.ttf'
+        'fonts/BodoniModa_400Regular_Italic.ttf'
+        'fonts/Inter-OFL.txt'
+        'fonts/Inter_400Regular.ttf'
+        'home.css'
+        'home.js'
+        'icons/add.png'
+        'icons/linkedin.png'
+        'icons/reddit.png'
+        'icons/search.png'
+        'icons/sliders.png'
+        'icons/wikipedia.png'
+        'icons/youtube.png'
+        'index.html'
+        'layers/far.png'
+        'layers/mid.png'
+        'layers/near.png'
+        'motion.js'
+        'navigation.js'
+        'scene.js'
+    )
+    foreach ($asset in $assets) {
+        $src = Join-Path 'desktop\Home' $asset
+        $dest = Join-Path (Join-Path $release 'Home') $asset
+        $item = Get-Item -LiteralPath $src
+        if ($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Expected a regular Home file for $asset"
+        }
+        New-Item -ItemType Directory -Path (Split-Path -Parent $dest) -Force | Out-Null
+        Copy-Item -LiteralPath $src -Destination $dest
+        if ((Get-FileHash -LiteralPath $src).Hash -ne (Get-FileHash -LiteralPath $dest).Hash) {
+            throw "Home copy failed verification for $asset"
+        }
+    }
     Copy-Item -LiteralPath 'desktop\README.md' -Destination $release
     $test = Start-Process -FilePath $exe -ArgumentList '--self-test' -Wait -PassThru
     if ($test.ExitCode -ne 0) { throw 'Self-test failed. Check the launcher message. No ZIP created.' }

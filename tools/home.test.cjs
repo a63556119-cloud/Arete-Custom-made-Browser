@@ -132,8 +132,32 @@ test("external offer requires a trusted, confirmed action and passes only a site
   browser.currentURI.asciiHost="old.reddit.com";
   command({isTrusted:true});
   assert.deepEqual(calls,[["--default-google"],["--default-reddit"]]);
+  context.Services.prompt.confirm=()=>{
+    browser.currentURI.asciiHost="google.com";
+    return true;
+  };
+  command({isTrusted:true});
+  assert.deepEqual(calls,[["--default-google"],["--default-reddit"]]);
   context.PrivateBrowsingUtils.isWindowPrivate=()=>true;
+  command({isTrusted:true});
+  assert.equal(calls.length,2);
   button=null;
   start(window);
   assert.equal(button,null);
+});
+
+test("sensitive text and local paths stay out of Home searches", () => {
+  for (const input of ["/home/example/file", "../local.txt", "~/Documents",
+    "mailto:test@example.org", "Authorization: Bearer sample-only",
+    "api_key=sample-only", "https://example.org/?access_token=sample-only",
+    "https://example.org/\u202Etest", "line\nbreak", "a".repeat(8193)]) {
+    for (const provider of ["google","bing","youtube","reddit"])
+      assert.equal(destination(input, provider), "");
+  }
+  assert.ok(destination("site:example.org test").startsWith("https://www.google.com/"));
+  assert.ok(destination("how to reset a password").startsWith("https://www.google.com/"));
+  assert.equal(siteURL("localhost:8000/demo"), "https://localhost:8000/demo");
+  assert.deepEqual(validPins([["  Docs  ","example.org", "ignored"],
+    ["Private","https://example.org/?client_secret=sample"],["A\u202eB","example.org"]],[]),
+    [["Docs","example.org"]]);
 });

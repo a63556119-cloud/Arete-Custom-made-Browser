@@ -97,8 +97,34 @@ def check_interface():
     def press(selector):
         js("window.document.querySelector(" + json.dumps(selector) + ").click()")
 
+    require("""const d=window.document;
+        return d.documentElement.hasAttribute("arete-shell") &&
+          !/firefox|nightly/i.test(d.title) && /Arete/.test(d.title) &&
+          ["firefox-view-button","fxa-toolbar-menu-button","vertical-tabs"].every(id=>{
+            const el=d.getElementById(id);
+            return !el || !el.getClientRects().length || window.getComputedStyle(el).visibility!=="visible";
+          })""", "Window identity and duplicate controls")
     press("#arete-more")
     require("return !!window.document.querySelector('.ar-foot')", "Menu")
+    require("""let d=window.document;
+        return ["cmd_print","cmd_find","cmd_fullZoomEnlarge","cmd_fullZoomReduce","cmd_fullZoomReset"]
+          .every(id=>!!d.getElementById(id)) &&
+          ["Print","Find in page"].every(label=>!d.querySelector('[aria-label="'+label+'"]').disabled)""",
+            "Print, find and zoom commands")
+    press(".ar-zoom button:nth-of-type(3)")
+    require("return window.ZoomManager.zoom > 1", "Zoom in")
+    press(".ar-zoom button:nth-of-type(2)")
+    require("return window.ZoomManager.zoom === 1", "Zoom reset")
+    press('.ar-items button[aria-label="Downloads"]')
+    require("""const panel=window.document.querySelector('.ar-recent[aria-label="Downloads"]');
+        return panel && panel.textContent.includes("No recent downloads.") &&
+          !panel.querySelector('button[aria-label="Manage all downloads"]').disabled""","Downloads panel")
+    shortcut("\ue012")
+    require("return window.document.getElementById('arete-panels').hidden", "Downloads close")
+    shortcut("f", "\ue009")
+    require("return window.gFindBar && !window.gFindBar.hidden", "Find in page")
+    js("window.gFindBar.close()")
+    press("#arete-more")
     press(".ar-foot button:nth-child(2)")
     require("return window.document.querySelectorAll('.ar-nav button').length === 15",
             "Settings navigation")
@@ -110,6 +136,9 @@ def check_interface():
                 d.querySelector('.ar-nav [aria-current=true]').textContent &&
                 d.querySelector('.ar-card').textContent.trim().length > 0""",
                 f"Settings section {i}")
+    require("""let card=window.document.querySelector('.ar-card');
+        return /Mozilla Gecko/.test(card.textContent) && !/firefox|nightly/i.test(card.textContent)
+          && card.querySelector("button").textContent.includes("Open license notices")""","About identity")
     press(".ar-nav button:nth-of-type(5)")
     for index, attr in enumerate(("compact", "titles", "contrast"), start=1):
         read = f"return window.document.documentElement.hasAttribute('arete-{attr}')"
@@ -121,6 +150,17 @@ def check_interface():
     closed = "return window.document.getElementById('arete-panels').hidden"
     require(closed, "Settings return")
     check("Article")
+    shortcut("h", "\ue009")
+    require("""return !!window.document.querySelector('.ar-recent[aria-label="History"] .ar-items button')""","Recent history")
+    shortcut("\ue012")
+    require(closed,"History return")
+    shortcut("f")
+    require("return !!window.document.querySelector('.ar-foot')", "Alt+F Arete menu")
+    press(".ar-foot button:nth-child(3)")
+    press(".ar-card button")
+    require('return window.gBrowser.currentURI.spec === "about:license" && !window.gBrowser.selectedBrowser.webProgress.isLoadingDocument', "Runtime license page")
+    js("window.gBrowser.removeTab(window.gBrowser.selectedTab)")
+    require('return window.gBrowser.currentURI.spec.endsWith("/article")', "Return from licenses")
     press("#arete-settings")
     require("return !!window.document.querySelector('.ar-settings')", "Toolbar settings")
     shortcut("\ue012")
@@ -322,6 +362,11 @@ with tempfile.TemporaryDirectory() as tmp:
                     ("keyUp","T"),("keyUp","\ue008"),("keyUp","\ue009")]]}]})
             until("return window.gBrowser.tabs.length === "+str(before)+" && window.gBrowser.currentURI.spec === "+json.dumps(base+"/article"),"Reopen article")
             until("return window.document.getElementById('star-button')?.hasAttribute('starred')","Bookmark on reopen")
+            if "--interface" in sys.argv[3:]:
+                shortcut("b", "\ue009")
+                until("""return !!window.document.querySelector('.ar-recent[aria-label="Bookmarks"] .ar-items button')""", "Recent bookmarks")
+                js("window.document.querySelector('.ar-recent .ar-items button').click()")
+                until("return window.gBrowser.tabs.length === "+str(before+1)+" && window.gBrowser.currentURI.spec === "+json.dumps(base+"/article"), "Open recent bookmark")
     finally:
         try:
             proc.terminate()

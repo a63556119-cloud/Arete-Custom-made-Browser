@@ -1,47 +1,76 @@
 ﻿Step,Context,Action,Expected result,PASS FAIL BLOCKED NOT RUN,Origin only or Home,Status or unobserved,Sanitized visible message,Windows and Firefox versions,Scale and viewport,Notes
-1,Startup,Launch Arete-Web.exe once from the fully extracted folder.,"One normal window appears with clock, search, provider, scenic wallpaper and pin handle. No error dialog.",NOT RUN,,,,,,
-2,Startup,Select Bing on Home. Search for Rust programming language and press Enter.,"Same tab displays readable results for that phrase. No blank page, certificate error or persistent spinner.",NOT RUN,,,,,,
-3,Startup,Click a same-tab result. Label it Article A for this run.,The selected tab shows the article heading and readable body. No extra tab.,NOT RUN,,,,,,
-4,Startup,Click Back once.,Same results reappear in the selected tab. Record scroll restoration.,NOT RUN,,,,,,
-5,Startup,Click Back again.,Scenic Home reappears. Type and erase one letter to verify focus.,NOT RUN,,,,,,
-6,Startup,Click Forward once.,The same results return without submitting the form again.,NOT RUN,,,,,,
-7,Startup,Click Forward again.,Article A returns. The tab count is unchanged.,NOT RUN,,,,,,
-8,Startup,Press Alt+Left.,Exactly one step to results. No tab or scene change.,NOT RUN,,,,,,
-9,Startup,Press Alt+Right.,Exactly one step back to Article A. No double navigation.,NOT RUN,,,,,,
-10,Ctrl+T,Keep Article A open and press Ctrl+T.,Exactly one additional tab is selected. It shows scenic Home. The original article tab remains available.,NOT RUN,,,,,,
-11,Ctrl+T,Select Bing on Home. Search for Rust programming language and press Enter.,"Same tab displays readable results for that phrase. No blank page, certificate error or persistent spinner.",NOT RUN,,,,,,
-12,Ctrl+T,Click a same-tab result. Label it Article A for this run.,The selected tab shows the article heading and readable body. No extra tab.,NOT RUN,,,,,,
-13,Ctrl+T,Click Back once.,Same results reappear in the selected tab. Record scroll restoration.,NOT RUN,,,,,,
-14,Ctrl+T,Click Back again.,Scenic Home reappears. Type and erase one letter to verify focus.,NOT RUN,,,,,,
-15,Ctrl+T,Click Forward once.,The same results return without submitting the form again.,NOT RUN,,,,,,
-16,Ctrl+T,Click Forward again.,Article A returns. The tab count is unchanged.,NOT RUN,,,,,,
-17,Ctrl+T,Press Alt+Left.,Exactly one step to results. No tab or scene change.,NOT RUN,,,,,,
-18,Ctrl+T,Press Alt+Right.,Exactly one step back to Article A. No double navigation.,NOT RUN,,,,,,
-19,Wikipedia,Open https://en.wikipedia.org/wiki/Web_browser and resize the window.,The lead is readable. A contents link moves to the selected heading. Text wraps without overlap.,NOT RUN,,,,,,
-20,MDN,"Open https://developer.mozilla.org/en-US/docs/Web/CSS and follow a documentation link, then Back.",The original heading returns. The article and sidebar do not overlap at narrow or full width.,NOT RUN,,,,,,
-21,GitHub,"Open https://github.com/rust-lang/rust and open a file, then Back.",Directory and README return. Text stays inside the viewport except scrollable code.,NOT RUN,,,,,,
-22,News,"Open https://www.bbc.com/news and open a story, then Back.",Headline and article body appear. The news list returns. Record any regional or consent screen.,NOT RUN,,,,,,
-23,Reload,Reload a readable public article with Ctrl+R.,Same article remains readable in the same tab. No Home redirect or duplicate tab.,NOT RUN,,,,,,
-24,Bookmark,Press Ctrl+D and save a public article. Open Bookmarks and select it.,The saved bookmark appears once and returns to the selected article.,NOT RUN,,,,,,
-25,Close and reopen,"With another nonempty tab open, close the bookmarked article with Ctrl+W. Press Ctrl+Shift+T.",Count drops by one then returns to the original count. The article is selected and still bookmarked.,NOT RUN,,,,,,
-26,Scenic Home,Open Home and choose the second scene. Reload.,Second image and active indicator persist. Text and controls stay fixed.,NOT RUN,,,,,,
-27,Pins,"Add a Wikipedia pin with a unique name, edit the name, reload, open the pin, go Back and remove it. Reload.","Edited name persists, the page opens in the same tab, and the removed pin stays absent.",NOT RUN,,,,,,
-28,Tab rail,Open three tabs. Move to the left edge and scroll one wheel step from the middle tab. Move away.,One adjacent tab activates. The page does not scroll under the rail. The rail retracts on wide windows with motion enabled.,NOT RUN,,,,,,
-29,Media,"Play a known-good local WebM file for 15 seconds, pause, resume and seek.","The image advances, audio plays if present, pause freezes playback and seeking resumes at the selected time.",NOT RUN,,,,,,
-30,YouTube search,In Arete Web search YouTube for Big Buck Bunny.,A readable list of related videos appears. Record any block or consent message.,NOT RUN,,,,,,
-31,YouTube playback,"Open a public video. Play 30 seconds, seek and toggle fullscreen.","Playback time increases, audio and video stay synchronized and fullscreen exits cleanly. Record the Firefox player error code on failure.",NOT RUN,,,,,,
-32,Google,Open Google and submit a benign search.,"Pass only for readable matching results. If challenged, mark BLOCKED and preserve the visible verification page.",NOT RUN,,,,,,
-33,Reddit,Open Reddit and a public post.,"Pass only for a readable feed and post. If access is denied, mark BLOCKED. No automatic rerouting.",NOT RUN,,,,,,
-34,External cancel,"On www.google.com and www.reddit.com, click Open externally then Cancel.",A confirmation names the site. Cancel leaves the same page visible and opens no external application.,NOT RUN,,,,,,
-35,External accept,On each of those sites choose Open externally and confirm once.,"Windows opens only the corresponding public homepage in the default browser. Original tab stays intact. No previous path, query or credentials are passed.",NOT RUN,,,,,,
-36,Scope,Switch to an unrelated HTTPS tab and then a private window.,The external action is absent in both contexts.,NOT RUN,,,,,,
-37,Second instance,"With a normal Arete session open, launch Arete-Web.exe again.",A clear already-running or profile-lock message appears. No second session starts. The first window still accepts input.,NOT RUN,,,,,,
-38,Self-test,Close Arete. Run the README self-test command.,Exit code 0. No browsing window opens and existing tabs and preferences remain intact.,NOT RUN,,,,,,
-39,Missing Firefox,On a disposable Windows VM without desktop Firefox run the launcher. Do not remove Firefox from the working PC.,A visible Firefox installation or repair message appears. The process exits nonzero.,NOT RUN,,,,,,
-40,Missing assets,In a separate test copy rename Home and run the launcher with Firefox installed.,Visible instruction to extract the complete ZIP and keep Home next to the executable. Nonzero exit.,NOT RUN,,,,,,
-41,Installation path,Extract into a folder named Arete Web 東京 under a Windows account with a non-ASCII name. Run self-test and launch.,Self-test exits 0. Home and Ctrl+T load the complete scenic UI with no path errors.,NOT RUN,,,,,,
-42,Different Firefox,In a separate supported Windows test environment record a Firefox build different from 153.0. Run self-test and launch.,"For compatible versions the check exits 0 and Home loads. If incompatible, record FAIL and verify a specific runtime error instead of a silent exit.",NOT RUN,,,,,,
-43,Blocked launch,"Only if Windows security intervenes, observe the warning without overriding it.",Record BLOCKED with the warning text redacted and stop. If no warning appears record that observation.,NOT RUN,,,,,,
-44,125% DPI,"Set Windows display scaling to 125%, browser zoom to 100%. Relaunch, maximize, resize and test Home, an article and pins.","Search and pin controls remain clickable at their drawn positions. No overlap, clipping, stretched images or inaccessible text. Record display and viewport size.",NOT RUN,,,,,,
-45,150% DPI,"Set Windows display scaling to 150%, browser zoom to 100%. Relaunch, maximize, resize and test Home, an article and pins.","Search and pin controls remain clickable at their drawn positions. No overlap, clipping, stretched images or inaccessible text. Record display and viewport size.",NOT RUN,,,,,,
-46,200% DPI,"Set Windows display scaling to 200%, browser zoom to 100%. Relaunch, maximize, resize and test Home, an article and pins.","Search and pin controls remain clickable at their drawn positions. No overlap, clipping, stretched images or inaccessible text. Record display and viewport size.",NOT RUN,,,,,,
+1,Startup,Launch Arete-Web.exe once from the fully extracted folder.,"One normal window appears with clock, search, provider, scenic wallpaper and pin handle. No error dialog.",NOT RUN,,,,,,Windows only
+2,Startup,Select Bing on Home. Search for Rust programming language and press Enter.,"Same tab displays readable results for that phrase. No blank page, certificate error or persistent spinner.",NOT RUN,,,,,,Windows only
+3,Startup,Click a same-tab result. Label it Article A for this run.,The selected tab shows the article heading and readable body. No extra tab.,NOT RUN,,,,,,Windows only
+4,Startup,Click Back once.,Same results reappear in the selected tab. Record scroll restoration.,NOT RUN,,,,,,Windows only
+5,Startup,Click Back again.,Scenic Home reappears. Type and erase one letter to verify focus.,NOT RUN,,,,,,Windows only
+6,Startup,Click Forward once.,The same results return without submitting the form again.,NOT RUN,,,,,,Windows only
+7,Startup,Click Forward again.,Article A returns. The tab count is unchanged.,NOT RUN,,,,,,Windows only
+8,Startup,Press Alt+Left.,Exactly one step to results. No tab or scene change.,NOT RUN,,,,,,Windows only
+9,Startup,Press Alt+Right.,Exactly one step back to Article A. No double navigation.,NOT RUN,,,,,,Windows only
+10,Ctrl+T,Keep Article A open and press Ctrl+T.,Exactly one additional tab is selected. It shows scenic Home. The original article tab remains available.,NOT RUN,,,,,,Windows only
+11,Ctrl+T,Select Bing on Home. Search for Rust programming language and press Enter.,"Same tab displays readable results for that phrase. No blank page, certificate error or persistent spinner.",NOT RUN,,,,,,Windows only
+12,Ctrl+T,Click a same-tab result. Label it Article A for this run.,The selected tab shows the article heading and readable body. No extra tab.,NOT RUN,,,,,,Windows only
+13,Ctrl+T,Click Back once.,Same results reappear in the selected tab. Record scroll restoration.,NOT RUN,,,,,,Windows only
+14,Ctrl+T,Click Back again.,Scenic Home reappears. Type and erase one letter to verify focus.,NOT RUN,,,,,,Windows only
+15,Ctrl+T,Click Forward once.,The same results return without submitting the form again.,NOT RUN,,,,,,Windows only
+16,Ctrl+T,Click Forward again.,Article A returns. The tab count is unchanged.,NOT RUN,,,,,,Windows only
+17,Ctrl+T,Press Alt+Left.,Exactly one step to results. No tab or scene change.,NOT RUN,,,,,,Windows only
+18,Ctrl+T,Press Alt+Right.,Exactly one step back to Article A. No double navigation.,NOT RUN,,,,,,Windows only
+19,Wikipedia,Open https://en.wikipedia.org/wiki/Web_browser and resize the window.,The lead is readable. A contents link moves to the selected heading. Text wraps without overlap.,NOT RUN,,,,,,Windows only
+20,MDN,"Open https://developer.mozilla.org/en-US/docs/Web/CSS and follow a documentation link, then Back.",The original heading returns. The article and sidebar do not overlap at narrow or full width.,NOT RUN,,,,,,Windows only
+21,GitHub,"Open https://github.com/rust-lang/rust and open a file, then Back.",Directory and README return. Text stays inside the viewport except scrollable code.,NOT RUN,,,,,,Windows only
+22,News,"Open https://www.bbc.com/news and open a story, then Back.",Headline and article body appear. The news list returns. Record any regional or consent screen.,NOT RUN,,,,,,Windows only
+23,Reload,Reload a readable public article with Ctrl+R.,Same article remains readable in the same tab. No Home redirect or duplicate tab.,NOT RUN,,,,,,Windows only
+24,Bookmark,Press Ctrl+D and save a public article. Open Bookmarks and select it.,The saved bookmark appears once and returns to the selected article.,NOT RUN,,,,,,Windows only
+25,Close and reopen,"With another nonempty tab open, close the bookmarked article with Ctrl+W. Press Ctrl+Shift+T.",Count drops by one then returns to the original count. The article is selected and still bookmarked.,NOT RUN,,,,,,Windows only
+26,Scenic Home,Open Home and choose the second scene. Reload.,Second image and active indicator persist. Text and controls stay fixed.,NOT RUN,,,,,,Windows only
+27,Pins,"Add a Wikipedia pin with a unique name, edit the name, reload, open the pin, go Back and remove it. Reload.","Edited name persists, the page opens in the same tab, and the removed pin stays absent.",NOT RUN,,,,,,Windows only
+28,Tab rail,Open three tabs. Move to the left edge and scroll one wheel step from the middle tab. Move away.,One adjacent tab activates. The page does not scroll under the rail. The rail retracts on wide windows with motion enabled.,NOT RUN,,,,,,Windows only
+29,Media,"Play a known-good local WebM file for 15 seconds, pause, resume and seek.","The image advances, audio plays if present, pause freezes playback and seeking resumes at the selected time.",NOT RUN,,,,,,Windows only
+30,YouTube search,In Arete Web search YouTube for Big Buck Bunny.,A readable list of related videos appears. Record any block or consent message.,NOT RUN,,,,,,Windows only
+31,YouTube playback,"Open a public video. Play 30 seconds, seek and toggle fullscreen.","Playback time increases, audio and video stay synchronized and fullscreen exits cleanly. Record the Firefox player error code on failure.",NOT RUN,,,,,,Windows only
+32,Google,Open Google and submit a benign search.,"Pass only for readable matching results. If challenged, mark BLOCKED and preserve the visible verification page.",NOT RUN,,,,,,Windows only
+33,Reddit,Open Reddit and a public post.,"Pass only for a readable feed and post. If access is denied, mark BLOCKED. No automatic rerouting.",NOT RUN,,,,,,Windows only
+34,External cancel,"On www.google.com and www.reddit.com, click Open externally then Cancel.",A confirmation names the site. Cancel leaves the same page visible and opens no external application.,NOT RUN,,,,,,Windows only
+35,External accept,On each of those sites choose Open externally and confirm once.,"Windows opens only the corresponding public homepage in the default browser. Original tab stays intact. No previous path, query or credentials are passed.",NOT RUN,,,,,,Windows only
+36,Scope,Switch to an unrelated HTTPS tab and then a private window.,The external action is absent in both contexts.,NOT RUN,,,,,,Windows only
+37,Second instance,"With a normal Arete session open, launch Arete-Web.exe again.",A clear already-running or profile-lock message appears. No second session starts. The first window still accepts input.,NOT RUN,,,,,,Windows only
+38,Self-test,Close Arete. Run the README self-test command.,Exit code 0. No browsing window opens and existing tabs and preferences remain intact.,NOT RUN,,,,,,Windows only
+39,Missing Firefox,On a disposable Windows VM without desktop Firefox run the launcher. Do not remove Firefox from the working PC.,A visible Gecko runtime error refers to README.md and installation or repair. The process exits nonzero.,NOT RUN,,,,,,Windows only
+40,Missing assets,In a separate test copy rename Home and run the launcher with Firefox installed.,Visible instruction to extract the complete ZIP and keep Home next to the executable. Nonzero exit.,NOT RUN,,,,,,Windows only
+41,Installation path,Extract into a folder named Arete Web 東京 under a Windows account with a non-ASCII name. Run self-test and launch.,Self-test exits 0. Home and Ctrl+T load the complete scenic UI with no path errors.,NOT RUN,,,,,,Windows only
+42,Different Firefox,In a separate supported Windows test environment record a Firefox build different from 153.0. Run self-test and launch.,"For compatible versions the check exits 0 and Home loads. If incompatible, record FAIL and verify a specific runtime error instead of a silent exit.",NOT RUN,,,,,,Windows only
+43,Blocked launch,"Only if Windows security intervenes, observe the warning without overriding it.",Record BLOCKED with the warning text redacted and stop. If no warning appears record that observation.,NOT RUN,,,,,,Windows only
+44,125% DPI,"Set Windows display scaling to 125%, browser zoom to 100%. Relaunch, maximize, resize and test Home, an article and pins.","Search and pin controls remain clickable at their drawn positions. No overlap, clipping, stretched images or inaccessible text. Record display and viewport size.",NOT RUN,,,,,,Windows only
+45,150% DPI,"Set Windows display scaling to 150%, browser zoom to 100%. Relaunch, maximize, resize and test Home, an article and pins.","Search and pin controls remain clickable at their drawn positions. No overlap, clipping, stretched images or inaccessible text. Record display and viewport size.",NOT RUN,,,,,,Windows only
+46,200% DPI,"Set Windows display scaling to 200%, browser zoom to 100%. Relaunch, maximize, resize and test Home, an article and pins.","Search and pin controls remain clickable at their drawn positions. No overlap, clipping, stretched images or inaccessible text. Record display and viewport size.",NOT RUN,,,,,,Windows only
+47,Window title,Open an article with a neutral title.,Caption includes Arete and the page title without a stock product suffix.,NOT RUN,,,,,,Windows only
+48,Taskbar icon,Inspect Alt+Tab and taskbar in normal and private windows.,Arete icon on both. Private status remains visible and groups stay separate.,NOT RUN,,,,,,Windows only
+49,Toolbar,"Navigate twice, reload and resize below 850 CSS px.",Arete navigation works. Menu remains usable when the wordmark and gear collapse.,NOT RUN,,,,,,Windows only
+50,Application menu,Use the dots and Alt+F without pending notifications.,"Both open Arete menu with New tab, Private, zoom, Settings and About.",NOT RUN,,,,,,Windows only
+51,Menu bar,Use Alt to open the platform menu. Select Settings and About separately.,Arete sections open. Close each without losing the current page.,NOT RUN,,,,,,Windows only
+52,Tab strip,Open three regular tabs and reveal the left drawer.,"One tab list, working selection and close controls. No competing horizontal strip.",NOT RUN,,,,,,Windows only
+53,View and groups,"Inspect toolbar, Tools and tab controls.",No stock View or duplicate group launcher in ordinary browsing.,NOT RUN,,,,,,Windows only
+54,Sidebar,Hover and leave the left edge on a narrow page.,Only the Arete drawer expands. Content width stays constant.,NOT RUN,,,,,,Windows only
+55,Context menus,Right-click a normal link and a blank page.,No send-to-device promotion. Link opening and copying remain available.,NOT RUN,,,,,,Windows only
+56,History,Visit a public article and press Ctrl+H.,Recent Arete panel lists the article and opens it in a new tab.,NOT RUN,,,,,,Windows only
+57,Bookmarks,Use Ctrl+D then Ctrl+B and choose a saved page.,Arete list opens the bookmark in another tab. Manage all opens the organizer.,NOT RUN,,,,,,Windows only
+58,Library window,Use Manage all from both panels and close the organizer.,Organizer remains usable. No unexpected organizer window on normal panel opening.,NOT RUN,,,,,,Windows only
+59,Downloads,"Download a harmless file, reopen Downloads and use Manage all.",Snapshot shows the filename and state. Full manager opens. Private view excludes normal downloads.,NOT RUN,,,,,,Windows only
+60,Sync and accounts,"Use a fresh profile and inspect toolbar, menu and Tools.",No sign-in promotion in Arete controls. Security or reauthentication alerts remain accessible.,NOT RUN,,,,,,Windows only
+61,Default browser,Open with a different Windows default browser.,No default-browser prompt. Windows association stays unchanged.,NOT RUN,,,,,,Windows only
+62,First run,Launch in a clean test account.,Arete Home opens without a welcome tour or promotional tab.,NOT RUN,,,,,,Windows only
+63,New tab,Press Ctrl+T in a normal session.,"Arete Home opens with search, scene markers and pins.",NOT RUN,,,,,,Windows only
+64,Private window,"Open Private and inspect the title, privacy indicator and Ctrl+H.","Private status is clear, no ordinary history list and no external handoff.",NOT RUN,,,,,,Windows only
+65,Settings,"Open the gear, change toolbar density and use Alt+Left.",Arete Settings closes on the original article. Its history position stays unchanged.,NOT RUN,,,,,,Windows only
+66,Advanced preferences,Open privacy controls from the advanced link and close the tab.,Runtime controls are accessible. Record any remaining stock copy or artwork.,NOT RUN,,,,,,Windows only
+67,About,Open Menu then About and follow Open license notices.,Arete and Mozilla Gecko version shown. The license page opens in its own tab with notices intact.,NOT RUN,,,,,,Windows only
+68,Other internal pages,Open each advanced tool from Settings.,Tools load and close without changing the previous tab. Record residual branding.,NOT RUN,,,,,,Windows only
+69,Update and restart,"Observe a normal runtime update when available. Close Arete, finish the update and relaunch.",Prompts remain actionable. Updated runtime starts or reports incompatibility. Profile survives.,NOT RUN,,,,,,Windows only
+70,Crash and recovery,"Only if a crash occurs, inspect the recovery interface. Do not force a crash.",Recovery choices remain accessible. Record residual branding without submitting personal data.,NOT RUN,,,,,,Windows only
+71,Network errors,Visit a nonexistent host under .invalid and inspect the message.,An understandable connection error appears. No stock product identity in the rewritten text.,NOT RUN,,,,,,Windows only
+72,Certificate and permission dialogs,Use a controlled invalid-certificate fixture and a separate permission test. Do not proceed through warnings.,Certificate failure remains blocked. Permission prompts identify the real origin and offer denial.,NOT RUN,,,,,,Windows only
+73,Launcher and distribution,Launch a test copy without Home and repeat step 39.,Errors name Arete or the engine and explain recovery without stock branding.,NOT RUN,,,,,,Windows only
+74,"Find, print and zoom","Use Ctrl+F, Ctrl+P then cancel preview. Increase and reset zoom from the menu.","Find opens, preview can be canceled, zoom returns to 100% and the page remains selected.",NOT RUN,,,,,,Windows only
+75,Visible strings,"Review Home, toolbar, menu, recent panels, About and startup dialogs with neutral content.",No Firefox name or logo as the Arete product identity. Record exact control and locale for leaks.,NOT RUN,,,,,,Windows only
