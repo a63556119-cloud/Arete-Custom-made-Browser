@@ -16,13 +16,13 @@ const ABOUT: &str = "modules/AboutNewTab.sys.mjs";
 const JS: &str = include_str!("../../Frontend/arete.js");
 const CSS: &str = include_str!("../../Frontend/arete.css");
 const PREFS: &str = include_str!("../../Frontend/prefs.js");
-const BUILD: &str = "desktop-09";
+const BUILD: &str = "desktop-11";
 fn get<'a>(ini: &'a str, key: &str) -> Result<&'a str> {
     let v = ini
         .lines()
         .find_map(|l| l.strip_prefix(key))
         .map(str::trim)
-        .ok_or("Incomplete Firefox version metadata")?;
+        .ok_or("Incomplete runtime version metadata")?;
     if v.is_empty()
         || !v
             .bytes()
@@ -33,6 +33,35 @@ fn get<'a>(ini: &'a str, key: &str) -> Result<&'a str> {
     }
     Ok(v)
 }
+// Only the per-build application archive is transformed. Never edit the installed
+// runtime, update services, legal notices, or the text of security warnings.
+fn artwork(name: &str) -> Option<&'static [u8]> {
+    let file = name.strip_prefix("chrome/browser/content/branding/")?;
+    const MARK: &[u8] = br##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#171625"/><path d="M12 51 32 10 52 51M19 37H45" fill="none" stroke="#f3effa" stroke-width="4"/></svg>"##;
+    const WORD: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" width="204" height="64" viewBox="0 0 204 64"><text x="4" y="51" font-family="Georgia,serif" font-style="italic" font-size="60" fill="currentColor">Arete</text></svg>"#;
+    match file {
+        "about-wordmark.svg" | "firefox-wordmark.svg" => Some(WORD),
+        "about-logo.svg" => Some(MARK),
+        "about-logo.png"
+        | "about-logo@2x.png"
+        | "about-logo-private.png"
+        | "about-logo-private@2x.png"
+        | "icon16.png"
+        | "icon32.png"
+        | "icon48.png"
+        | "icon64.png"
+        | "icon128.png"
+        | "about.png" => {
+            // The project icon contains a single PNG image in an ICO directory.
+            let ico = include_bytes!("../../Home/arete.ico");
+            let start = u32::from_le_bytes(ico[18..22].try_into().ok()?) as usize;
+            let png = ico.get(start..)?;
+            png.starts_with(b"\x89PNG\r\n\x1a\n").then_some(png)
+        }
+        _ => None,
+    }
+}
+
 fn package(src: &Path, dst: &Path) -> Result<()> {
     let config = Config {
         archive_offset: ArchiveOffset::Known(0),
@@ -80,7 +109,45 @@ fn package(src: &Path, dst: &Path) -> Result<()> {
         if name == UI {
             continue;
         }
-        if name.ends_with("/branding/brand.ftl") {
+        if let Some(bytes) = artwork(&name) {
+            writer.start_file(name, options)?;
+            writer.write_all(bytes)?;
+        } else if name.ends_with("/locale/browser/appstrings.properties") {
+            // Only the product name changes. Keep warning details and placeholders intact.
+            let mut text = String::new();
+            f.read_to_string(&mut text)?;
+            writer.start_file(name, options)?;
+            for line in text.lines() {
+                if let Some((key, message)) = line.split_once('=')
+                    && !key.trim_start().starts_with(['#', '!'])
+                    && !message.contains("://")
+                {
+                    writeln!(writer, "{key}={}", message.replace("Firefox", "Arete"))?;
+                } else {
+                    writeln!(writer, "{line}")?;
+                }
+            }
+        } else if name.ends_with("/branding/brand.properties") {
+            let mut text = String::new();
+            f.read_to_string(&mut text)?;
+            writer.start_file(name, options)?;
+            for line in text.lines() {
+                match line.split_once('=') {
+                    Some((key, _))
+                        if matches!(
+                            key.trim(),
+                            "brandShorterName"
+                                | "brandShortName"
+                                | "brandFullName"
+                                | "brandProductName"
+                        ) =>
+                    {
+                        writeln!(writer, "{key}=Arete")?
+                    }
+                    _ => writeln!(writer, "{line}")?,
+                }
+            }
+        } else if name.ends_with("/branding/brand.ftl") {
             let mut brand = String::new();
             f.read_to_string(&mut brand)?;
             writer.start_file(name, options)?;
@@ -114,6 +181,104 @@ fn package(src: &Path, dst: &Path) -> Result<()> {
     writer.finish()?.flush()?;
     Ok(())
 }
+// Generated configuration and privileged resources must come from this build.
+// This detects mismatched files, not a compromised runtime or Windows account.
+fn check_local_entry(path: &Path) -> Result<()> {
+    let info = match fs::symlink_metadata(path) {
+        Ok(m) => m,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(e.into()),
+    };
+    #[cfg(windows)]
+    let redirected = {
+        use std::os::windows::fs::MetadataExt;
+        info.file_attributes() & 0x400 != 0 // FILE_ATTRIBUTE_REPARSE_POINT
+    };
+    #[cfg(not(windows))]
+    let redirected = info.is_symlink();
+    if redirected {
+        return Err("Arete requires ordinary local files and folders. Check the installation and profile locations.".into());
+    }
+    Ok(())
+}
+
+fn check_home(home: &Path) -> Result<()> {
+    check_local_entry(home)?;
+    for (name, expected) in [
+        (
+            "index.html",
+            include_bytes!("../../Home/index.html").as_slice(),
+        ),
+        ("home.js", include_bytes!("../../Home/home.js").as_slice()),
+        ("home.css", include_bytes!("../../Home/home.css").as_slice()),
+        (
+            "navigation.js",
+            include_bytes!("../../Home/navigation.js").as_slice(),
+        ),
+        ("scene.js", include_bytes!("../../Home/scene.js").as_slice()),
+        (
+            "motion.js",
+            include_bytes!("../../Home/motion.js").as_slice(),
+        ),
+    ] {
+        let path = home.join(name);
+        check_local_entry(&path)?;
+        let info = fs::metadata(&path)?;
+        if !info.is_file() || info.len() != expected.len() as u64 || fs::read(&path)? != expected {
+            return Err("Home files do not match this launcher. Extract the executable and Home folder together from the same ZIP.".into());
+        }
+    }
+    Ok(())
+}
+
+fn write_preferences(profile: &Path, contents: &str) -> Result<()> {
+    let dest = profile.join("user.js");
+    check_local_entry(&dest)?;
+    let temp = profile.join(format!("user.js.{}.tmp", std::process::id()));
+    let mut f = File::create_new(&temp)?;
+    let result = (|| -> std::io::Result<()> {
+        f.write_all(contents.as_bytes())?;
+        f.sync_all()?;
+        drop(f);
+        fs::rename(&temp, dest)
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(temp);
+    }
+    Ok(result?)
+}
+
+fn check_frontend(app: &Path, expected_ini: &str) -> Result<()> {
+    let ini = app.join("application.ini");
+    let bundle = app.join("omni.ja");
+    check_local_entry(&ini)?;
+    check_local_entry(&bundle)?;
+    let problem = "Cached interface mismatch. Close Arete and move only the desktop-11 version folder out of AreteDesktop. Keep Profile, then relaunch.";
+    if fs::metadata(&ini)?.len() != expected_ini.len() as u64
+        || fs::read(&ini)? != expected_ini.as_bytes()
+    {
+        return Err(problem.into());
+    }
+    let mut archive = ZipArchive::new(File::open(bundle)?).map_err(|_| problem)?;
+    for (name, expected) in [
+        ("chrome/browser/content/browser/arete.js", JS),
+        ("chrome/browser/content/browser/arete.css", CSS),
+    ] {
+        let entry = archive.by_name(name).map_err(|_| problem)?;
+        if entry.size() != expected.len() as u64 {
+            return Err(problem.into());
+        }
+        let mut contents = Vec::new();
+        entry
+            .take(expected.len() as u64 + 1)
+            .read_to_end(&mut contents)?;
+        if contents != expected.as_bytes() {
+            return Err(problem.into());
+        }
+    }
+    Ok(())
+}
+
 fn prepare(runtime: &Path, root: &Path, data: &Path) -> Result<(PathBuf, PathBuf, String)> {
     let homefile = root.join("Home/index.html");
     if [
@@ -149,25 +314,33 @@ fn prepare(runtime: &Path, root: &Path, data: &Path) -> Result<(PathBuf, PathBuf
     }) {
         return Err("Home assets missing, empty or inaccessible. Extract the entire ZIP and keep Home next to Arete-Web.exe.".into());
     }
+    check_home(&root.join("Home"))?;
     let home = url::Url::from_file_path(homefile)
         .map_err(|_| "Invalid home directory")?
         .to_string();
     if !home.starts_with("file:///") || home.contains(['|', '"', '\\', '\r', '\n']) {
         return Err("Extract to a local drive.".into());
     }
-    let meta = fs::read_to_string(runtime.join("application.ini"))
-        .map_err(|_| "Missing Firefox application metadata. Repair Firefox.")?;
+    let meta = fs::read_to_string(runtime.join("application.ini")).map_err(
+        |_| "Missing engine application metadata. Repair the installed desktop runtime.",
+    )?;
     let version = get(&meta, "Version=")?;
     let id = get(&meta, "BuildID=")?;
     let platform = fs::read_to_string(runtime.join("platform.ini"))
-        .map_err(|_| "Missing Firefox platform metadata. Repair Firefox.")?;
+        .map_err(|_| "Missing engine platform metadata. Repair the installed desktop runtime.")?;
     let milestone = get(&platform, "Milestone=")?;
     if id != get(&platform, "BuildID=")? || version.split('.').next() != milestone.split('.').next()
     {
-        return Err("Firefox update incomplete. Finish updating Firefox first.".into());
+        return Err("Engine update incomplete. Finish the runtime update first.".into());
     }
     let app = data.join(format!("{BUILD}-{id}-{milestone}"));
+    let ini = format!(
+        "[App]\nVendor=Arete\nName=Arete\nRemotingName=arete\nVersion={version}\nBuildID={id}\nID={{ec8030f7-c20a-464f-9b0e-13a3a9e97384}}\n[Gecko]\nMinVersion={milestone}\nMaxVersion={milestone}\n"
+    );
     let profile = data.join("Profile");
+    for path in [data, &app, &profile] {
+        check_local_entry(path)?;
+    }
     fs::create_dir_all(&profile)
         .map_err(|_| "Cannot create the profile. Check LocalAppData access and path length.")?;
     if !app.join("application.ini").is_file() {
@@ -175,15 +348,10 @@ fn prepare(runtime: &Path, root: &Path, data: &Path) -> Result<(PathBuf, PathBuf
         fs::create_dir(&staging)?;
         let result = (|| -> Result<()> {
             package(&runtime.join("browser/omni.ja"), &staging.join("omni.ja"))
-                .map_err(|_|format!("Unable to assemble the frontend for Firefox {version}. Check free space, repair Firefox or use a compatible release. Tested on Firefox 153.0 for Linux."))?;
+                .map_err(|_|format!("Cannot prepare Arete for engine {version}. Check disk space and repair or update the desktop runtime. See README.md for compatible builds."))?;
             // Gecko uses the family ID to register its browser web-extension actors.
             // Remoting, cache and profile locations remain independent of Firefox.
-            fs::write(
-                staging.join("application.ini"),
-                format!(
-                    "[App]\nVendor=Arete\nName=Arete\nRemotingName=arete\nVersion={version}\nBuildID={id}\nID={{ec8030f7-c20a-464f-9b0e-13a3a9e97384}}\n[Gecko]\nMinVersion={milestone}\nMaxVersion={milestone}\n"
-                ),
-            )?;
+            fs::write(staging.join("application.ini"), &ini)?;
             let icons = staging.join("chrome/icons/default");
             fs::create_dir_all(&icons)?;
             fs::copy(root.join("Home/arete.ico"), icons.join("main-window.ico"))?;
@@ -199,9 +367,10 @@ fn prepare(runtime: &Path, root: &Path, data: &Path) -> Result<(PathBuf, PathBuf
     if !app.join("omni.ja").is_file() {
         return Err("Incomplete cached frontend. Move the desktop version folder out of AreteDesktop and restart. Keep Profile in place.".into());
     }
-    fs::write(
-        profile.join("user.js"),
-        format!(
+    check_frontend(&app, &ini)?;
+    write_preferences(
+        &profile,
+        &format!(
             "{PREFS}\nuser_pref(\"arete.scenic.url\", \"{home}\");\nuser_pref(\"browser.startup.homepage\", \"{home}\");\n"
         ),
     ).map_err(|_|"Cannot write Arete preferences. Check profile permissions and free space.")?;
@@ -209,7 +378,18 @@ fn prepare(runtime: &Path, root: &Path, data: &Path) -> Result<(PathBuf, PathBuf
 }
 #[cfg(any(windows, test))]
 fn web_target(raw: &str) -> Option<String> {
-    if raw.len() > 8192 || raw.chars().any(char::is_control) {
+    if raw.len() > 8192
+        || raw.contains('\\')
+        || raw.chars().any(|c| {
+            c.is_control() || matches!(c, '\u{202a}'..='\u{202e}' | '\u{2066}'..='\u{2069}')
+        })
+    {
+        return None;
+    }
+    let (scheme, rest) = raw.split_once("://")?;
+    if !(scheme.eq_ignore_ascii_case("http") || scheme.eq_ignore_ascii_case("https"))
+        || rest.starts_with('/')
+    {
         return None;
     }
     let parsed = url::Url::parse(raw).ok()?;
@@ -232,6 +412,9 @@ fn handoff_accepts_only_web_urls() {
         "https://user:pass@example.org/",
         "arete://settings",
         "data:text/html,test",
+        "https:example.org",
+        "https:///example.org",
+        "https://example.org/\u{202e}test",
     ] {
         assert!(web_target(bad).is_none());
     }
@@ -246,6 +429,8 @@ fn lock_profile(data: &Path) -> Result<File> {
     fs::create_dir_all(data).map_err(
         |_| "Cannot create the Arete profile. Check LocalAppData permissions and free space.",
     )?;
+    check_local_entry(data)?;
+    check_local_entry(&data.join("launcher.lock"))?;
     let guard = File::options()
         .read(true)
         .write(true)
@@ -265,7 +450,7 @@ fn lock_profile(data: &Path) -> Result<File> {
                 .open(parent)
                 .is_err()
         {
-            return Err("The Firefox runtime still has Arete Web open. Close the existing Arete window and try again.".into());
+            return Err("The Gecko runtime still has Arete Web open. Close the existing Arete window and try again.".into());
         }
     }
     Ok(guard)
@@ -331,7 +516,7 @@ fn find_runtime(roots: impl Iterator<Item = PathBuf>) -> Result<PathBuf> {
     roots.filter(|p|p.is_absolute())
         .flat_map(|p|[p.join("Mozilla Firefox"),p.join("Programs/Mozilla Firefox")])
         .find(|p|p.join("firefox.exe").is_file() && p.join("browser/omni.ja").is_file())
-        .ok_or_else(||"Firefox runtime not found. Install desktop Firefox x64 in its default folder or repair the installation, then reopen Arete Web.".into())
+        .ok_or_else(||"Gecko runtime not found. See README.md for the required x64 desktop runtime. Install or repair it in its standard location and reopen Arete.".into())
 }
 
 #[cfg(windows)]
@@ -383,9 +568,9 @@ fn run() -> Result<()> {
         .arg(requested.unwrap_or(home))
         .current_dir(&runtime)
         .status()
-        .map_err(|_| "Windows could not launch Firefox. Check installation permissions and extract to a shorter local folder if the path is too long.")?;
+        .map_err(|_| "Windows could not launch the Gecko runtime. Check installation permissions and extract to a shorter local folder if the path is too long.")?;
     if !status.success() {
-        return Err("Firefox stopped unexpectedly. Close other Arete windows and check runtime compatibility with --self-test.".into());
+        return Err("The engine stopped unexpectedly. Close other Arete windows and check runtime compatibility with --self-test.".into());
     }
     Ok(())
 }
@@ -393,7 +578,7 @@ fn run() -> Result<()> {
 fn run() -> Result<()> {
     let args: Vec<_> = env::args_os().skip(1).map(PathBuf::from).collect();
     if args.len() != 3 {
-        return Err("Usage: arete-desktop FIREFOX_DIR ARETE_ROOT DATA_DIR".into());
+        return Err("Usage: arete-desktop RUNTIME_DIR ARETE_ROOT DATA_DIR".into());
     }
     prepare(&args[0], &args[1], &args[2])?;
     Ok(())
@@ -450,7 +635,20 @@ mod tests {
                 "<html><head></head><body id=\"page-action-buttons\"></body></html>",
             ),
             (ABOUT, "test module"),
+            (
+                "chrome/en-US/locale/browser/appstrings.properties",
+                "netOffline=Firefox is offline. %S",
+            ),
             ("other", "unchanged"),
+            (
+                "locale/branding/brand.properties",
+                "brandFullName=Example\nvendorShortName=Mozilla",
+            ),
+            (
+                "locale/branding/brand.ftl",
+                "-brand-short-name = Example\ntrademarkInfo = Legal text",
+            ),
+            ("chrome/browser/content/branding/icon16.png", "old"),
         ] {
             archive.start_file(
                 name,
@@ -461,11 +659,105 @@ mod tests {
         archive.finish()?;
         Ok(())
     }
+    #[test]
+    fn assembled_identity_preserves_notices_and_unrelated_files() -> Result<()> {
+        let t = Temp::new("identity");
+        runtime(&t.0)?;
+        let output = t.0.join("app.ja");
+        package(&t.0.join("browser/omni.ja"), &output)?;
+        let mut zip = ZipArchive::new(File::open(output)?)?;
+        for (key, expected) in [
+            (
+                "locale/branding/brand.properties",
+                "brandFullName=Arete\nvendorShortName=Mozilla\n",
+            ),
+            (
+                "locale/branding/brand.ftl",
+                "-brand-short-name = Arete\ntrademarkInfo = Legal text\n",
+            ),
+            ("other", "unchanged"),
+        ] {
+            let mut text = String::new();
+            zip.by_name(key)?.read_to_string(&mut text)?;
+            assert_eq!(text, expected);
+        }
+        let mut magic = [0u8; 4];
+        zip.by_name("chrome/browser/content/branding/icon16.png")?
+            .read_exact(&mut magic)?;
+        assert_eq!(&magic, b"\x89PNG");
+        Ok(())
+    }
+
     fn root() -> PathBuf {
         PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .parent()
             .unwrap()
             .to_owned()
+    }
+
+    #[test]
+    fn changed_cached_configuration_is_rejected_before_preferences() -> Result<()> {
+        let t = Temp::new("cached");
+        runtime(&t.0)?;
+        let data = t.0.join("data");
+        let (ini, profile, _) = prepare(&t.0, &root(), &data)?;
+        let path = profile.join("user.js");
+        fs::write(&path, "original")?;
+        let bytes = fs::read(&ini)?;
+        fs::write(&ini, "stale")?;
+        assert!(prepare(&t.0, &root(), &data).is_err());
+        fs::write(&ini, bytes)?;
+        fs::write(ini.with_file_name("omni.ja"), b"truncated")?;
+        assert!(prepare(&t.0, &root(), &data).is_err());
+        assert_eq!(fs::read(path)?, b"original");
+        Ok(())
+    }
+
+    #[test]
+    fn profile_replacement_does_not_modify_shared_file() -> Result<()> {
+        let t = Temp::new("replace");
+        let other = t.0.join("other");
+        fs::write(&other, "untouched")?;
+        fs::hard_link(&other, t.0.join("user.js"))?;
+        write_preferences(&t.0, "updated")?;
+        assert_eq!(fs::read(other)?, b"untouched");
+        assert_eq!(fs::read(t.0.join("user.js"))?, b"updated");
+        Ok(())
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn redirected_profile_is_refused() -> Result<()> {
+        let t = Temp::new("redirect");
+        runtime(&t.0)?;
+        let data = t.0.join("data");
+        fs::create_dir(&data)?;
+        std::os::unix::fs::symlink(&t.0, data.join("Profile"))?;
+        assert!(prepare(&t.0, &root(), &data).is_err());
+        assert!(!t.0.join("user.js").exists());
+        Ok(())
+    }
+
+    #[test]
+    fn mismatched_home_scripts_are_refused() -> Result<()> {
+        let t = Temp::new("scripts");
+        for name in [
+            "index.html",
+            "home.js",
+            "home.css",
+            "navigation.js",
+            "scene.js",
+            "motion.js",
+        ] {
+            fs::copy(root().join("Home").join(name), t.0.join(name))?;
+        }
+        check_home(&t.0)?;
+        let path = t.0.join("navigation.js");
+        let mut bytes = fs::read(&path)?;
+        bytes[0] ^= 1;
+        fs::write(path, bytes)?;
+        assert!(check_home(&t.0).is_err());
+        Ok(())
     }
 
     #[test]
@@ -488,6 +780,10 @@ mod tests {
         assert!(fs::read_to_string(profile.join("user.js"))?.contains(&home));
         let mut archive = ZipArchive::new(File::open(ini.with_file_name("omni.ja"))?)?;
         for (entry, needle) in [
+            (
+                "chrome/en-US/locale/browser/appstrings.properties",
+                "netOffline=Arete is offline. %S",
+            ),
             (UI, "arete.js"),
             (UI, "arete.css"),
             ("other", "unchanged"),
@@ -602,7 +898,7 @@ mod tests {
             search()
                 .unwrap_err()
                 .to_string()
-                .contains("Firefox runtime not found")
+                .contains("Gecko runtime not found")
         );
         fs::write(dir.join("firefox.exe"), b"placeholder")?;
         assert!(search().is_err());
